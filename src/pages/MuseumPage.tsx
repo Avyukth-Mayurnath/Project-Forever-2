@@ -56,12 +56,23 @@ export default function MuseumPage() {
 
   async function toggleReaction(m: Merged) {
     if (!profile) return;
-    if (myReactions.has(m.id)) {
-      await supabase.from('reactions').delete().eq('author_id', profile.id).eq('target_type', 'memory').eq('target_id', m.id);
-    } else {
-      await supabase.from('reactions').insert({ family_id: m.family_id, target_type: 'memory', target_id: m.id, kind: 'heart' });
+    try {
+      const result = myReactions.has(m.id)
+        ? await supabase.from('reactions').delete()
+            .eq('author_id', profile.id)
+            .eq('target_type', 'memory')
+            .eq('target_id', m.id)
+        : await supabase.from('reactions').insert({
+            family_id: m.family_id,
+            target_type: 'memory',
+            target_id: m.id,
+            kind: 'heart',
+          });
+      if (result.error) throw result.error;
+      reload();
+    } catch (err) {
+      window.alert(toErrorMessage(err));
     }
-    reload();
   }
 
   const visible = activeCollection ? memories.filter((m) => m.collection_id === activeCollection) : memories;
