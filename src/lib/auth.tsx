@@ -87,6 +87,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       applySession(data.session?.user?.id ?? null);
+    }).catch(() => {
+      if (!active) return;
+      setUserId(null);
+      setProfile(null);
+      setLoading(false);
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
