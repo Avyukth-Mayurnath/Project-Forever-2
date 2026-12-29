@@ -10,8 +10,6 @@ import {
   MessagesSquare,
   UserPlus,
   Megaphone,
-  BarChart3,
-  Timer,
   Target,
   Download,
   Check,
