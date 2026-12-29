@@ -139,6 +139,7 @@ function MemoriesAdmin({ familyId }: { familyId: string }) {
       )}
 
       <MemoryForm
+        key={editing === 'new' ? 'new' : editing?.id ?? 'closed'}
         open={editing !== null}
         onClose={() => setEditing(null)}
         memory={editing === 'new' ? null : editing}
