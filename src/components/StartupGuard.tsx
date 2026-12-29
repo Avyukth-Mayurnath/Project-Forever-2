@@ -27,15 +27,21 @@ function SetupScreen() {
       return;
     }
     const trimmedKey = key.trim();
-    let isAnonKey = false;
+    let isLegacyAnonKey = false;
     try {
-      const payload = JSON.parse(atob(trimmedKey.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      isAnonKey = payload.role === 'anon';
+      const payloadPart = trimmedKey.split('.')[1];
+      if (payloadPart) {
+        const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+        const payload = JSON.parse(atob(padded));
+        isLegacyAnonKey = payload.role === 'anon';
+      }
     } catch {
-      isAnonKey = false;
+      isLegacyAnonKey = false;
     }
-    if (!isAnonKey) {
-      setError('That does not look like the public anon key. Make sure you copied the anon/publishable key, not a secret key.');
+    const isPublishableKey = trimmedKey.startsWith('sb_publishable_') && trimmedKey.length > 20;
+    if (!isLegacyAnonKey && !isPublishableKey) {
+      setError('Use the public publishable key (starts with sb_publishable_) or the legacy anon key. Never use a secret or service_role key here.');
       return;
     }
     saveRuntimeConfig(cleanUrl, trimmedKey);
@@ -49,7 +55,7 @@ function SetupScreen() {
         <h1 className="mt-3 text-center font-display text-3xl text-ivory">One-time museum setup</h1>
         <p className="mt-4 text-center font-serif text-base leading-relaxed text-ivory/70">
           This browser is missing the museum's database connection details. Paste the project URL and the
-          <span className="text-champagne-bright"> public anon key</span> from your database settings. They are stored
+          <span className="text-champagne-bright"> public publishable / anon key</span> from your database settings. They are stored
           in this browser only, and the anon key is safe to share — its access is locked down by the museum's security rules.
         </p>
         <label className="mt-6 block">
@@ -58,7 +64,7 @@ function SetupScreen() {
         </label>
         <label className="mt-4 block">
           <span className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Public anon key</span>
-          <textarea className="input-dark min-h-24" value={key} onChange={(e) => setKey(e.target.value)} placeholder="eyJhbGciOi…" required />
+          <textarea className="input-dark min-h-24" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sb_publishable_… or legacy eyJ…" required />
         </label>
         {error && <p className="mt-4 border border-red-400/30 bg-red-950/40 px-4 py-3 font-serif text-red-200">{error}</p>}
         <button type="submit" className="btn-gold mt-6 w-full">Open the museum</button>
