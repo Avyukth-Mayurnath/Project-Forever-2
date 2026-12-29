@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 // The database URL and public anon key normally arrive through the project's
-// environment (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY, filled in by Bolt).
+// environment (VITE_SUPABASE_URL plus VITE_SUPABASE_PUBLISHABLE_KEY or the
+// legacy VITE_SUPABASE_ANON_KEY, filled in by the hosting environment).
 // If they are missing, the owner can supply them once on the in-app setup
 // screen; both values are public-by-design (the anon key's power is bounded by
 // row level security) and are kept in this browser only.
@@ -25,7 +26,8 @@ function readStoredConfig(): RuntimeConfig | null {
 }
 
 const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const envKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)
+  ?? (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 const stored = readStoredConfig();
 
 export const supabaseConfigMissing = !(envUrl && envKey) && !stored;
