@@ -15,7 +15,7 @@ The administrator area is separate and restricted to family admins.
 
 ## Local setup
 
-1. Install Node.js 22 (or a supported Node.js 20 LTS release).
+1. Install Node.js 22.12+ (or Node.js 20.19+).
 2. Install dependencies with `npm ci`.
 3. Copy `.env.example` to `.env`.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project's URL and **public anon/publishable key**.
