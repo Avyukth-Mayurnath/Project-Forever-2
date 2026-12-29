@@ -10,8 +10,8 @@ import FuturePage from '@/pages/FuturePage';
 import LoungePage from '@/pages/LoungePage';
 import ForeverPage from '@/pages/ForeverPage';
 import AdminPage from '@/pages/AdminPage';
+import { ConfigGate, StartupGuard } from '@/components/StartupGuard';
 import { Spinner } from '@/components/ui';
-import { ConfigGate } from '@/components/StartupGuard';
 
 function AdminGate() {
   const { profile, isAdmin, userId } = useAuth();
@@ -67,16 +67,18 @@ const router = createBrowserRouter([
 
 function HomeRedirect() {
   const { loading, userId } = useAuth();
-  if (loading) return <div className="min-h-screen" />;
+  if (loading) return <Spinner label="Opening your museum" />;
   return userId ? <Navigate to="/museum" replace /> : <Navigate to="/auth" replace />;
 }
 
 export default function App() {
   return (
-    <ConfigGate>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </ConfigGate>
+    <StartupGuard>
+      <ConfigGate>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ConfigGate>
+    </StartupGuard>
   );
 }

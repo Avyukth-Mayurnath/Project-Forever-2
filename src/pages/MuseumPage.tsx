@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAsync, toErrorMessage } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -56,25 +56,33 @@ export default function MuseumPage() {
 
   async function toggleReaction(m: Merged) {
     if (!profile) return;
-    if (myReactions.has(m.id)) {
-      await supabase.from('reactions').delete().eq('author_id', profile.id).eq('target_type', 'memory').eq('target_id', m.id);
-    } else {
-      await supabase.from('reactions').insert({ family_id: m.family_id, target_type: 'memory', target_id: m.id, kind: 'heart' });
+    try {
+      const result = myReactions.has(m.id)
+        ? await supabase.from('reactions').delete()
+            .eq('author_id', profile.id)
+            .eq('target_type', 'memory')
+            .eq('target_id', m.id)
+        : await supabase.from('reactions').insert({
+            family_id: m.family_id,
+            target_type: 'memory',
+            target_id: m.id,
+            kind: 'heart',
+          });
+      if (result.error) throw result.error;
+      reload();
+    } catch (err) {
+      window.alert(toErrorMessage(err));
     }
-    reload();
   }
 
   const visible = activeCollection ? memories.filter((m) => m.collection_id === activeCollection) : memories;
   const featured = [...visible].reverse().find((m) => m.photo_url) ?? null;
   const rest = featured ? visible.filter((m) => m.id !== featured.id) : visible;
 
-  const openInViewer = useCallback(
-    (m: Merged) => {
-      const idx = visible.findIndex((x) => x.id === m.id);
-      setDetail(visible[Math.max(idx, 0)] ?? m);
-    },
-    [visible]
-  );
+  function openInViewer(m: Merged) {
+    const idx = visible.findIndex((x) => x.id === m.id);
+    setDetail(visible[Math.max(idx, 0)] ?? m);
+  }
 
   function step(delta: number) {
     if (!detail || visible.length === 0) return;

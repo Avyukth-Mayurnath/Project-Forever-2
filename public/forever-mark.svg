@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Project Forever">
+  <rect width="64" height="64" rx="14" fill="#04070f"/>
+  <rect x="5" y="5" width="54" height="54" rx="10" fill="none" stroke="#c9a961" stroke-width="1.5"/>
+  <path d="M20 45V19h25v6H27v6h15v6H27v8z" fill="#e3c87f"/>
+  <circle cx="48" cy="44" r="3" fill="#c9a961"/>
+</svg>
