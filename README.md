@@ -32,7 +32,7 @@ Before deploying the matching signup frontend, apply the pending migrations in o
 1. `20261229180000_harden_signup_flow.sql`
 2. `20261229200000_restrict_cross_family_replies_and_votes.sql`
 
-The second migration only tightens row-level-security policies for forum replies and poll votes. It does not delete or rewrite family content.
+The second migration only tightens row-level-security policies for forum replies, poll votes, announcements and reactions. It does not delete or rewrite family content.
 
 **Important signup configuration:** the current username-only signup flow expects Supabase to return an active session immediately after account creation. Supabase Email confirmation must therefore be disabled for this private username-based flow unless signup is redesigned to support confirmation. If signup reports that an account was created without a session, do not repeatedly retry with new usernames; first inspect the incomplete auth account and the project's confirmation setting.
 
