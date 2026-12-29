@@ -1,6 +1,8 @@
 import { supabase } from './supabase';
 
 export async function uploadPhoto(file: File, familyId: string): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
+  if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image smaller than 10 MB.');
   const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : 'jpg';
   const path = `${familyId}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage
