@@ -10,7 +10,7 @@ import FuturePage from '@/pages/FuturePage';
 import LoungePage from '@/pages/LoungePage';
 import ForeverPage from '@/pages/ForeverPage';
 import AdminPage from '@/pages/AdminPage';
-import { ConfigGate } from '@/components/StartupGuard';
+import { ConfigGate, StartupGuard } from '@/components/StartupGuard';
 
 function AdminGate() {
   const { profile, isAdmin, userId } = useAuth();
@@ -72,10 +72,12 @@ function HomeRedirect() {
 
 export default function App() {
   return (
-    <ConfigGate>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </ConfigGate>
+    <StartupGuard>
+      <ConfigGate>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ConfigGate>
+    </StartupGuard>
   );
 }
