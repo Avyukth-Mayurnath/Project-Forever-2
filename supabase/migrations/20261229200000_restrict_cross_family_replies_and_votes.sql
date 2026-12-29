@@ -56,3 +56,43 @@ WITH CHECK (
       AND o.id = poll_votes.option_id
   )
 );
+
+DROP POLICY IF EXISTS "Members post threads" ON forum_threads;
+CREATE POLICY "Members post threads"
+ON forum_threads FOR INSERT
+TO authenticated
+WITH CHECK (
+  is_family_member(family_id, auth.uid())
+  AND author_id = auth.uid()
+  AND (is_announcement = false OR is_family_admin(family_id, auth.uid()))
+);
+
+DROP POLICY IF EXISTS "Members react" ON reactions;
+CREATE POLICY "Members react"
+ON reactions FOR INSERT
+TO authenticated
+WITH CHECK (
+  is_family_member(family_id, auth.uid())
+  AND author_id = auth.uid()
+  AND (
+    (target_type = 'memory' AND EXISTS (
+      SELECT 1 FROM memories m
+      WHERE m.id = reactions.target_id
+        AND m.family_id = reactions.family_id
+    ))
+    OR
+    (target_type = 'thread' AND EXISTS (
+      SELECT 1 FROM forum_threads t
+      WHERE t.id = reactions.target_id
+        AND t.family_id = reactions.family_id
+    ))
+    OR
+    (target_type = 'reply' AND EXISTS (
+      SELECT 1
+      FROM forum_replies r
+      JOIN forum_threads t ON t.id = r.thread_id
+      WHERE r.id = reactions.target_id
+        AND t.family_id = reactions.family_id
+    ))
+  )
+);
