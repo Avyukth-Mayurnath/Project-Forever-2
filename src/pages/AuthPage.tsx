@@ -39,7 +39,7 @@ export default function AuthPage() {
     if (!data.user) throw new Error('Account creation succeeded but no user was returned.');
     if (!data.session) {
       throw new Error(
-        'Your account was created but needs email confirmation. In Supabase, open Authentication → Providers → Email and turn off email confirmation for this private family app, then try again with a different username if this account is left unused.'
+        'Supabase created the account but did not start a session, so the family profile could not be created. Do not retry with a new username yet. The administrator must check the Email confirmation setting and safely remove the incomplete account before you try again.'
       );
     }
     const { error: passwordError } = await supabase.auth.updateUser({ password });
