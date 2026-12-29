@@ -79,13 +79,10 @@ export default function MuseumPage() {
   const featured = [...visible].reverse().find((m) => m.photo_url) ?? null;
   const rest = featured ? visible.filter((m) => m.id !== featured.id) : visible;
 
-  const openInViewer = useCallback(
-    (m: Merged) => {
-      const idx = visible.findIndex((x) => x.id === m.id);
-      setDetail(visible[Math.max(idx, 0)] ?? m);
-    },
-    [visible]
-  );
+  function openInViewer(m: Merged) {
+    const idx = visible.findIndex((x) => x.id === m.id);
+    setDetail(visible[Math.max(idx, 0)] ?? m);
+  }
 
   function step(delta: number) {
     if (!detail || visible.length === 0) return;
