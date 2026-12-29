@@ -37,56 +37,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   const refreshProfile = useCallback(async () => {
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
+    if (error) throw error;
     const uid = data.user?.id ?? null;
     setUserId(uid);
     setProfile(uid ? await fetchProfile(uid) : null);
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      const uid = data.session?.user?.id ?? null;
-      if (cancelled) return;
-      setUserId(uid);
-      if (uid) {
-        try {
-          const p = await fetchProfile(uid);
-          if (!cancelled) setProfile(p);
-        } catch {
-          if (!cancelled) setProfile(null);
-        }
-      }
-      if (!cancelled) setLoading(false);
-    })();
+    let active = true;
+    let requestVersion = 0;
+    let pendingTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      (async () => {
-        const uid = session?.user?.id ?? null;
-        setUserId(uid);
-        if (uid) {
-          try {
-            const p = await fetchProfile(uid);
-            setProfile(p);
-          } catch {
+    // Supabase auth callbacks must stay synchronous. Profile reads are scheduled
+    // after the callback returns so they cannot block the auth event lock.
+    function applySession(uid: string | null) {
+      const version = ++requestVersion;
+      if (pendingTimer) clearTimeout(pendingTimer);
+      setUserId(uid);
+      setProfile(null);
+
+      if (!uid) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      pendingTimer = setTimeout(() => {
+        void fetchProfile(uid)
+          .then((nextProfile) => {
+            if (!active || version !== requestVersion) return;
+            setProfile(nextProfile);
+            setLoading(false);
+          })
+          .catch(() => {
+            if (!active || version !== requestVersion) return;
             setProfile(null);
-          }
-        } else {
-          setProfile(null);
-        }
-        if (event !== 'INITIAL_SESSION') setLoading(false);
-      })();
+            setLoading(false);
+          });
+      }, 0);
+    }
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setUserId(null);
+        setProfile(null);
+        setLoading(false);
+        return;
+      }
+      applySession(data.session?.user?.id ?? null);
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session?.user?.id ?? null);
     });
 
     return () => {
-      cancelled = true;
-      sub.subscription.unsubscribe();
+      active = false;
+      requestVersion += 1;
+      if (pendingTimer) clearTimeout(pendingTimer);
+      subscription.subscription.unsubscribe();
     };
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setUserId(null);
     setProfile(null);
   }, []);
