@@ -21,9 +21,7 @@ AS $$
 $$;
 
 DROP FUNCTION IF EXISTS create_member_profile(uuid, text, text);
-CREATE OR REPLACE FUNCTION create_member_profile(
-  p_code text, p_name text, p_username text
-)
+CREATE OR REPLACE FUNCTION create_member_profile(p_code text, p_name text, p_username text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -57,9 +55,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION bootstrap_family(
-  p_family_name text, p_admin_name text, p_username text
-)
+CREATE OR REPLACE FUNCTION bootstrap_family(p_family_name text, p_admin_name text, p_username text)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -88,7 +84,12 @@ BEGIN
   END IF;
 
   INSERT INTO families (name, slug) VALUES (v_family_name, v_slug)
+  ON CONFLICT (slug) DO NOTHING
   RETURNING id INTO v_family;
+  IF v_family IS NULL THEN
+    SELECT id INTO v_family FROM families WHERE slug = v_slug;
+  END IF;
+
   INSERT INTO profiles (id, family_id, display_name, role, username)
   VALUES (auth.uid(), v_family, v_admin_name, 'admin', v_username);
   RETURN v_family;
