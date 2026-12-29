@@ -10,7 +10,6 @@ import FuturePage from '@/pages/FuturePage';
 import LoungePage from '@/pages/LoungePage';
 import ForeverPage from '@/pages/ForeverPage';
 import AdminPage from '@/pages/AdminPage';
-import { Spinner } from '@/components/ui';
 import { ConfigGate } from '@/components/StartupGuard';
 
 function AdminGate() {
