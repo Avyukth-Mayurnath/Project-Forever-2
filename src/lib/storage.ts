@@ -10,17 +10,20 @@ export async function uploadPhoto(file: File, familyId: string): Promise<string>
   return path;
 }
 
-const urlCache = new Map<string, Promise<Record<string, string>>>();
+const SIGNED_URL_LIFETIME_SECONDS = 60 * 60 * 12;
+const CACHE_LIFETIME_MS = 60 * 60 * 11;
+const urlCache = new Map<string, { expiresAt: number; promise: Promise<Record<string, string>> }>();
 
 export function getSignedUrls(paths: string[]): Promise<Record<string, string>> {
   if (paths.length === 0) return Promise.resolve({});
   const key = paths.slice().sort().join('|');
   const cached = urlCache.get(key);
-  if (cached) return cached;
+  if (cached && cached.expiresAt > Date.now()) return cached.promise;
+  if (cached) urlCache.delete(key);
 
   const promise = supabase.storage
     .from('family-photos')
-    .createSignedUrls(paths, 60 * 60 * 12)
+    .createSignedUrls(paths, SIGNED_URL_LIFETIME_SECONDS)
     .then(({ data, error }) => {
       if (error) throw error;
       const map: Record<string, string> = {};
@@ -28,8 +31,13 @@ export function getSignedUrls(paths: string[]): Promise<Record<string, string>> 
         if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
       }
       return map;
+    })
+    .catch((error: unknown) => {
+      const current = urlCache.get(key);
+      if (current?.promise === promise) urlCache.delete(key);
+      throw error;
     });
 
-  urlCache.set(key, promise);
+  urlCache.set(key, { expiresAt: Date.now() + CACHE_LIFETIME_MS, promise });
   return promise;
 }
