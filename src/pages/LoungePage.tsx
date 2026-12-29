@@ -14,7 +14,7 @@ import type {
   Profile,
   Reaction,
 } from '@/lib/types';
-import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag } from '@/components/ui';
+import { SectionHeading, Spinner, ErrorNotice, EmptyState } from '@/components/ui';
 import { Send, MessageCircle, BarChart3, Megaphone, StickyNote, Trash2, Timer } from 'lucide-react';
 
 type Tab = 'chat' | 'forum' | 'polls' | 'challenges' | 'wall';
