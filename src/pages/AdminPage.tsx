@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAsync, toErrorMessage } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import { uploadPhoto } from '@/lib/storage';
-import type { Profile, Memory, MemoryStatus, Letter, Award, Goal, ForumThread, ChatMessage, WallNote, Family } from '@/lib/types';import { Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
+import type { Profile, Memory, MemoryStatus, Letter, Goal, ForumThread, ChatMessage, WallNote, Family } from '@/lib/types';import { Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
 import {
   Images,
   MailOpen,
