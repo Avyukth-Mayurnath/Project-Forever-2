@@ -3,7 +3,7 @@ name: Expand and validate PROJECT FOREVER source
 on:
   push:
     branches:
-      - fix/signup-and-source
+      - main
     paths:
       - .github/workflows/expand-project.yml
 
@@ -17,7 +17,7 @@ jobs:
       - name: Check out the repair branch
         uses: actions/checkout@v4
         with:
-          ref: fix/signup-and-source
+          ref: main
           fetch-depth: 0
 
       - name: Expand the uploaded Bolt source archive without its local environment file
@@ -60,4 +60,4 @@ jobs:
             exit 0
           fi
           git commit -m "Expand source and validate signup fixes"
-          git push origin HEAD:fix/signup-and-source
+          git push origin HEAD:main
