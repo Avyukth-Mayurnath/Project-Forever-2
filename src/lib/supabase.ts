@@ -36,6 +36,8 @@ const resolvedUrl = stored?.url ?? envUrl;
 const resolvedKey = stored?.anonKey ?? envKey;
 
 export const supabaseConfigMissing = !(resolvedUrl && resolvedKey);
+export const supabaseUrl = resolvedUrl ?? 'https://placeholder.supabase.co';
+export const supabaseAnonKey = resolvedKey ?? 'public-anon-key-placeholder';
 
 export function saveRuntimeConfig(url: string, anonKey: string) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, anonKey }));
@@ -49,8 +51,8 @@ export function clearRuntimeConfig() {
 // setup screen, not crash the app to a black screen. Calls made against the
 // placeholder simply fail and surface as normal data errors.
 export const supabase: SupabaseClient = createClient(
-  resolvedUrl ?? 'https://placeholder.supabase.co',
-  resolvedKey ?? 'public-anon-key-placeholder',
+  supabaseUrl,
+  supabaseAnonKey,
   {
     auth: {
       persistSession: true,
