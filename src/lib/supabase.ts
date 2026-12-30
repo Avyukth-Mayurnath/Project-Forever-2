@@ -30,7 +30,12 @@ const envKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefi
   ?? (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 const stored = readStoredConfig();
 
-export const supabaseConfigMissing = !(envUrl && envKey) && !stored;
+// A manually entered browser config must override a stale or incorrect host
+// environment value. This lets the owner recover without rebuilding the host.
+const resolvedUrl = stored?.url ?? envUrl;
+const resolvedKey = stored?.anonKey ?? envKey;
+
+export const supabaseConfigMissing = !(resolvedUrl && resolvedKey);
 
 export function saveRuntimeConfig(url: string, anonKey: string) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, anonKey }));
@@ -44,8 +49,8 @@ export function clearRuntimeConfig() {
 // setup screen, not crash the app to a black screen. Calls made against the
 // placeholder simply fail and surface as normal data errors.
 export const supabase: SupabaseClient = createClient(
-  envUrl ?? stored?.url ?? 'https://placeholder.supabase.co',
-  envKey ?? stored?.anonKey ?? 'public-anon-key-placeholder',
+  resolvedUrl ?? 'https://placeholder.supabase.co',
+  resolvedKey ?? 'public-anon-key-placeholder',
   {
     auth: {
       persistSession: true,
