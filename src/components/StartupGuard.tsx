@@ -18,15 +18,20 @@ function SetupScreen() {
   const [url, setUrl] = useState('');
   const [key, setKey] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (checking) return;
+    setChecking(true);
+    setError(null);
     const cleanUrl = url.trim().replace(/\/+$/, '');
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl)) {
       setError('The URL should look like https://your-project.supabase.co');
       return;
     }
     const trimmedKey = key.trim();
+    let legacyProjectRef: string | undefined;
     let isLegacyAnonKey = false;
     try {
       const payloadPart = trimmedKey.split('.')[1];
@@ -35,6 +40,7 @@ function SetupScreen() {
         const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
         const payload = JSON.parse(atob(padded));
         isLegacyAnonKey = payload.role === 'anon';
+        if (typeof payload.ref === 'string') legacyProjectRef = payload.ref;
       }
     } catch {
       isLegacyAnonKey = false;
@@ -42,11 +48,30 @@ function SetupScreen() {
     const isPublishableKey = trimmedKey.startsWith('sb_publishable_') && trimmedKey.length > 20;
     if (!isLegacyAnonKey && !isPublishableKey) {
       setError('Use the public publishable key (starts with sb_publishable_) or the legacy anon key. Never use a secret or service_role key here.');
+      setChecking(false);
       return;
     }
-    saveRuntimeConfig(cleanUrl, trimmedKey);
-    // Remove the one-time setup query flag before booting the app.
-    window.location.assign(window.location.pathname);
+    const projectRef = new URL(cleanUrl).hostname.split('.')[0];
+    if (legacyProjectRef && legacyProjectRef !== projectRef) {
+      setError('This anon key belongs to a different Supabase project. Copy the key from the same project as the URL.');
+      setChecking(false);
+      return;
+    }
+    try {
+      const response = await fetch(`${cleanUrl}/auth/v1/settings`, {
+        method: 'GET',
+        headers: { apikey: trimmedKey },
+      });
+      if (!response.ok) {
+        throw new Error(`Supabase rejected this key (HTTP ${response.status}). Copy the active public key from this exact project.`);
+      }
+      saveRuntimeConfig(cleanUrl, trimmedKey);
+      // Remove the one-time setup query flag before booting the app.
+      window.location.assign(window.location.pathname);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not verify the Supabase connection. Check the URL and try again.');
+      setChecking(false);
+    }
   }
 
   return (
@@ -68,7 +93,7 @@ function SetupScreen() {
           <textarea className="input-dark min-h-24" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sb_publishable_… or legacy eyJ…" required />
         </label>
         {error && <p className="mt-4 border border-red-400/30 bg-red-950/40 px-4 py-3 font-serif text-red-200">{error}</p>}
-        <button type="submit" className="btn-gold mt-6 w-full">Open the museum</button>
+        <button type="submit" disabled={checking} className="btn-gold mt-6 w-full">{checking ? 'Checking database connection…' : 'Open the museum'}</button>
       </form>
     </div>
   );
