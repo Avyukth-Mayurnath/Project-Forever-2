@@ -4,6 +4,7 @@ import Doors from '@/components/Doors';
 import Shell, { RequireAuth } from '@/components/Shell';
 import AuthPage from '@/pages/AuthPage';
 import MuseumPage from '@/pages/MuseumPage';
+import TravelsPage from '@/pages/TravelsPage';
 import TributesPage from '@/pages/TributesPage';
 import FamePage from '@/pages/FamePage';
 import FuturePage from '@/pages/FuturePage';
@@ -22,9 +23,7 @@ function AdminGate() {
         <div>
           <p className="eyebrow">Restricted wing</p>
           <h1 className="mt-3 font-display text-3xl text-ivory">Administrators only</h1>
-          <p className="mt-3 font-serif text-lg text-ivory/60">
-            This part of the museum is reserved for the keeper of the keys.
-          </p>
+          <p className="mt-3 font-serif text-lg text-ivory/60">This part of the museum is reserved for the keeper of the keys.</p>
         </div>
       </div>
     );
@@ -35,11 +34,7 @@ function AdminGate() {
 const router = createBrowserRouter([
   {
     path: '/',
-    element: (
-      <Doors>
-        <Outlet />
-      </Doors>
-    ),
+    element: <Doors><Outlet /></Doors>,
     children: [
       { index: true, element: <HomeRedirect /> },
       { path: 'auth', element: <AuthPage /> },
@@ -50,6 +45,7 @@ const router = createBrowserRouter([
             element: <Shell />,
             children: [
               { path: 'museum', element: <MuseumPage /> },
+              { path: 'travels', element: <TravelsPage /> },
               { path: 'tributes', element: <TributesPage /> },
               { path: 'hall-of-fame', element: <FamePage /> },
               { path: 'future', element: <FuturePage /> },
@@ -72,13 +68,5 @@ function HomeRedirect() {
 }
 
 export default function App() {
-  return (
-    <StartupGuard>
-      <ConfigGate>
-        <AuthProvider>
-          <RouterProvider router={router} />
-        </AuthProvider>
-      </ConfigGate>
-    </StartupGuard>
-  );
+  return <StartupGuard><ConfigGate><AuthProvider><RouterProvider router={router} /></AuthProvider></ConfigGate></StartupGuard>;
 }
