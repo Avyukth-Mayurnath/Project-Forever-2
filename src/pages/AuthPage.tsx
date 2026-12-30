@@ -13,6 +13,7 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('signin');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [familyName, setFamilyName] = useState('');
@@ -30,10 +31,9 @@ export default function AuthPage() {
   }
 
   async function createAuthenticatedAccount() {
-    const provisionalPassword = crypto.randomUUID() + 'Aa1!';
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email: `pf.${normalized}.${Date.now()}@example.com`,
-      password: provisionalPassword,
+      email: email.trim().toLowerCase(),
+      password,
     });
     if (signUpError) throw signUpError;
     if (!data.user) throw new Error('Account creation succeeded but no user was returned.');
@@ -42,8 +42,6 @@ export default function AuthPage() {
         'Supabase created the account but did not start a session, so the family profile could not be created. Do not retry with a new username yet. The administrator must check the Email confirmation setting and safely remove the incomplete account before you try again.'
       );
     }
-    const { error: passwordError } = await supabase.auth.updateUser({ password });
-    if (passwordError) throw passwordError;
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -52,16 +50,24 @@ export default function AuthPage() {
     setError(null);
     try {
       if (!usernameValid) throw new Error('Use 3–24 lowercase letters, numbers, dots, or underscores.');
+      if (mode !== 'signin' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+        throw new Error('Enter a valid email address. It is used privately for account recovery and authentication.');
+      }
       if (mode === 'signin') {
-        const { data: internalEmail, error: lookupError } = await supabase
-          .rpc('username_signin_lookup', { p_username: normalized });
-        if (lookupError) throw lookupError;
-        if (!internalEmail) throw new Error('No family member found with that username.');
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: internalEmail as string,
-          password,
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/username-signin`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({ username: normalized, password }),
         });
-        if (signInError) throw signInError;
+        const result = await response.json();
+        if (!response.ok || !result.session?.access_token || !result.session?.refresh_token) {
+          throw new Error(result.error || 'Sign-in failed. Check your username and password.');
+        }
+        const { error: sessionError } = await supabase.auth.setSession(result.session);
+        if (sessionError) throw sessionError;
       } else {
         if (!(await checkAvailable(normalized))) {
           throw new Error('That username is already taken. Please choose another.');
@@ -131,6 +137,11 @@ export default function AuthPage() {
           {mode === 'join' && <div>
             <label htmlFor="inviteCode" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Invite code</label>
             <input id="inviteCode" className="input-dark" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Given to you by the administrator" required />
+          </div>}
+          {mode !== 'signin' && <div>
+            <label htmlFor="email" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Private email address</label>
+            <input id="email" type="email" className="input-dark" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required />
+            <p className="mt-1 font-sans text-[11px] text-ivory/40">Used privately for authentication. Your family username remains what you use to sign in.</p>
           </div>}
           {mode !== 'signin' && <div>
             <label htmlFor="displayName" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Your name</label>
