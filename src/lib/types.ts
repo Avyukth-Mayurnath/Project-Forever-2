@@ -34,6 +34,7 @@ export interface Memory {
   submitted_by: string | null;
   title: string;
   description: string | null;
+  location: string | null;
   memory_date: string | null;
   people: string[];
   photo_url: string | null;
