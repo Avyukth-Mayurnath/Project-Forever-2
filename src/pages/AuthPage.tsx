@@ -32,7 +32,7 @@ export default function AuthPage() {
   async function createAuthenticatedAccount() {
     const provisionalPassword = crypto.randomUUID() + 'Aa1!';
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email: `pf.${normalized}.${Date.now()}@users.project-forever.internal`,
+      email: `pf.${normalized}.${Date.now()}@example.com`,
       password: provisionalPassword,
     });
     if (signUpError) throw signUpError;
