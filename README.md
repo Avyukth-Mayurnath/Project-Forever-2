@@ -27,13 +27,7 @@ Never put a Supabase service-role key, database password, or other secret in a `
 
 The frontend expects the existing family database and its migrations. Do not reset the database or rerun the initial schema against a live family project.
 
-Before deploying the matching signup frontend, apply the pending migrations in order:
-
-1. `20261229180000_harden_signup_flow.sql`
-2. `20261229200000_restrict_cross_family_replies_and_votes.sql`
-3. `20261229210000_drop_legacy_member_profile_rpc.sql`
-
-The second migration only tightens row-level-security policies for forum replies, poll votes, announcements and reactions. The third removes an obsolete profile-creation function that accepted a caller-selected family ID; the current signup flow uses invite-code validation instead. These migrations do not delete or rewrite family content.
+The Project Forever Supabase database has already received the signup-hardening, cross-family reply/vote restriction, and legacy profile-RPC removal migrations. Do not reapply the initial schema or reset the live database. For any future migration, inspect its contents and apply it once to the Project Forever project only.
 
 **Important signup configuration:** the current username-only signup flow expects Supabase to return an active session immediately after account creation. Supabase Email confirmation must therefore be disabled for this private username-based flow unless signup is redesigned to support confirmation. If signup reports that an account was created without a session, do not repeatedly retry with new usernames; first inspect the incomplete auth account and the project's confirmation setting.
 
@@ -63,9 +57,9 @@ GitHub Actions runs the same checks on pushes and pull requests. It does not dep
 ## Release checklist
 
 - [ ] Confirm the production Supabase URL and public key are configured in the host environment.
-- [ ] Review and apply the two pending migrations to the existing database, in order.
-- [ ] Verify the Email confirmation setting matches the signup flow.
-- [ ] Test first-admin creation and invite-code joining with test accounts.
+- [x] Apply the signup-hardening and cross-family access migrations to the Project Forever database.
+- [x] Configure Email signup with confirmation disabled so the private username-based flow receives a session immediately.
+- [ ] Test first-admin creation and invite-code joining with separate test accounts.
 - [ ] Test family isolation for memories, replies, polls, chat and profile access.
 - [ ] Upload a small test photo and confirm it loads only for signed-in family members.
 - [ ] Confirm the administrator can approve a memory and manage family content.
