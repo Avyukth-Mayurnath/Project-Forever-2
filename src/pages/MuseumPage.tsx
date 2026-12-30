@@ -197,7 +197,7 @@ export default function MuseumPage() {
         ) : mode === 'timeline' ? (
           <TimelineView memories={rest} onOpen={openInViewer} />
         ) : mode === 'yearbook' ? (
-          <YearOverviewView memories={rest} onOpen={openInViewer} />
+          <YearOverviewView memories={visible} onOpen={openInViewer} />
         ) : (
           <WallView memories={rest} onOpen={openInViewer} />
         )}
