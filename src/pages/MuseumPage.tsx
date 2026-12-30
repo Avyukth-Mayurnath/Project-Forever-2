@@ -158,7 +158,7 @@ export default function MuseumPage() {
 
         {profile && (
           <button onClick={() => setShareOpen(true)} className="btn-gold">
-            <Camera className="h-4 w-4" aria-hidden /> Share a photograph
+            <Camera className="h-4 w-4" aria-hidden /> Add a memory or trip
           </button>
         )}
       </div>
@@ -625,17 +625,16 @@ function ShareMemoryForm({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Share a photograph">
+    <Modal open={open} onClose={onClose} title="Share a memory or trip">
       <form onSubmit={submit} className="space-y-4">
         <p className="font-serif text-sm italic text-ivory/60">
-          Your photograph will be reviewed by the family administrator before it appears in the gallery.
+          Your memory will be reviewed by the family administrator before it appears in the yearbook. A photograph is optional.
         </p>
         <label className="block">
-          <span className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Photograph</span>
+          <span className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Photograph (optional)</span>
           <input
             type="file"
             accept="image/*"
-            required
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="w-full font-sans text-sm text-ivory/60 file:mr-3 file:border file:border-champagne/40 file:bg-transparent file:px-3 file:py-1.5 file:text-xs file:uppercase file:tracking-widest2 file:text-champagne"
           />
@@ -661,7 +660,7 @@ function ShareMemoryForm({
         <input className="input-dark" value={people} onChange={(e) => setPeople(e.target.value)} placeholder="People featured (comma-separated)" aria-label="People" />
         {error && <p className="border border-red-400/30 bg-red-950/40 px-4 py-3 font-serif text-red-200">{error}</p>}
         <button type="submit" className="btn-gold w-full" disabled={busy}>
-          {busy ? 'Uploading…' : 'Submit for approval'}
+          {busy ? 'Uploading…' : 'Save memory for approval'}
         </button>
       </form>
     </Modal>
