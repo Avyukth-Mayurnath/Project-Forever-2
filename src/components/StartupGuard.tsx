@@ -28,6 +28,7 @@ function SetupScreen() {
     const cleanUrl = url.trim().replace(/\/+$/, '');
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl)) {
       setError('The URL should look like https://your-project.supabase.co');
+      setChecking(false);
       return;
     }
     const trimmedKey = key.trim();
