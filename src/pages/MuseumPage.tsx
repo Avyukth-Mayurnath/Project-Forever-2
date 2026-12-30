@@ -7,7 +7,7 @@ import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
 import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-type ViewMode = 'gallery' | 'timeline' | 'wall';
+type ViewMode = 'gallery' | 'timeline' | 'yearbook' | 'wall';
 
 interface Merged extends Memory {
   author_name: string | null;
@@ -137,6 +137,7 @@ export default function MuseumPage() {
             [
               { id: 'gallery', label: 'Gallery', icon: Columns3 },
               { id: 'timeline', label: 'Timeline', icon: History },
+              { id: 'yearbook', label: 'Year in Review', icon: History },
               { id: 'wall', label: 'Museum Wall', icon: LayoutGrid },
             ] as const
           ).map((v) => (
@@ -195,6 +196,8 @@ export default function MuseumPage() {
           <GalleryView memories={rest} onOpen={openInViewer} />
         ) : mode === 'timeline' ? (
           <TimelineView memories={rest} onOpen={openInViewer} />
+        ) : mode === 'yearbook' ? (
+          <YearOverviewView memories={rest} onOpen={openInViewer} />
         ) : (
           <WallView memories={rest} onOpen={openInViewer} />
         )}
@@ -335,6 +338,91 @@ function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Me
                 <h4 className="font-display text-base text-ivory">{m.title}</h4>
               </button>
             ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------- Year in review -------------------------------- */
+function YearOverviewView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Merged) => void }) {
+  const dated = memories.filter((m) => m.memory_date);
+  const undated = memories.filter((m) => !m.memory_date);
+  const byYear = new Map<number, Merged[]>();
+  for (const memory of dated) {
+    const year = new Date(memory.memory_date! + 'T00:00:00').getFullYear();
+    if (!byYear.has(year)) byYear.set(year, []);
+    byYear.get(year)!.push(memory);
+  }
+  const years = [...byYear.keys()].sort((a, b) => b - a);
+
+  if (memories.length === 0) {
+    return <EmptyState title="Your family yearbook is waiting" hint="Add a dated memory, trip, or celebration. Each year will become a little chapter of your family's story." />;
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-16">
+      {years.map((year) => {
+        const entries = byYear.get(year)!;
+        const places = new Map<string, Merged[]>();
+        for (const entry of entries) {
+          const place = entry.location?.trim() || 'Everyday moments';
+          if (!places.has(place)) places.set(place, []);
+          places.get(place)!.push(entry);
+        }
+        const photoCount = entries.filter((entry) => entry.photo_url).length;
+        return (
+          <section key={year} className="animate-fadeUp">
+            <div className="border-b border-champagne/25 pb-6">
+              <p className="eyebrow">A year in our story</p>
+              <h3 className="gold-text mt-2 font-display text-5xl sm:text-6xl">{year}</h3>
+              <p className="mt-3 max-w-2xl font-serif text-base italic text-ivory/60">
+                The places we went, the things we did, and the moments we brought home.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <span className="border border-champagne/20 px-3 py-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{entries.length} memories</span>
+                <span className="border border-champagne/20 px-3 py-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{places.size} {places.size === 1 ? 'place or chapter' : 'places or chapters'}</span>
+                <span className="border border-champagne/20 px-3 py-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{photoCount} photographs</span>
+              </div>
+            </div>
+            <div className="mt-8 space-y-10">
+              {[...places.entries()].map(([place, placeMemories]) => (
+                <div key={place}>
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden />
+                    <h4 className="font-display text-2xl text-ivory">{place}</h4>
+                    <span className="font-sans text-[10px] uppercase tracking-widest2 text-ivory/35">{placeMemories.length} {placeMemories.length === 1 ? 'moment' : 'moments'}</span>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {placeMemories.map((memory) => (
+                      <button key={memory.id} onClick={() => onOpen(memory)} className="group text-left">
+                        <div className="relative aspect-[4/3] overflow-hidden border border-champagne/15 bg-navy-900/70">
+                          {memory.photo_url ? (
+                            <img src={memory.photo_url} alt={memory.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                          ) : (
+                            <div className="flex h-full items-center justify-center font-display text-3xl text-champagne/30">PF</div>
+                          )}
+                          {memory.is_sample && <SampleTag className="absolute right-2 top-2" />}
+                        </div>
+                        <p className="mt-3 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{formatDate(memory.memory_date!, { month: 'long', day: 'numeric' })}</p>
+                        <h5 className="font-display text-lg text-ivory group-hover:text-champagne-bright">{memory.title}</h5>
+                        {memory.description && <p className="mt-1 line-clamp-3 font-serif text-sm text-ivory/55">{memory.description}</p>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      {undated.length > 0 && (
+        <section className="border-t border-champagne/20 pt-8">
+          <h3 className="font-display text-2xl italic text-ivory/60">Memories waiting for a year</h3>
+          <p className="mt-2 font-serif text-sm text-ivory/45">Add a date to place these in the right chapter.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {undated.map((memory) => <button key={memory.id} onClick={() => onOpen(memory)} className="frame-gold bg-navy-900/70 px-5 py-3 text-left font-display text-ivory">{memory.title}</button>)}
           </div>
         </section>
       )}
@@ -484,6 +572,7 @@ function ShareMemoryForm({
   const { profile } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [location, setLocation] = useState('');
   const [date, setDate] = useState('');
   const [people, setPeople] = useState('');
   const [collectionId, setCollectionId] = useState('');
@@ -512,6 +601,7 @@ function ShareMemoryForm({
         submitted_by: profile.id,
         title: title.trim(),
         description: description.trim() || null,
+        location: location.trim() || null,
         memory_date: date || null,
         people: people.split(',').map((p) => p.trim()).filter(Boolean),
         collection_id: collectionId || null,
@@ -522,6 +612,7 @@ function ShareMemoryForm({
       if (insertErr) throw insertErr;
       setTitle('');
       setDescription('');
+      setLocation('');
       setDate('');
       setPeople('');
       setFile(null);
@@ -550,7 +641,8 @@ function ShareMemoryForm({
           />
         </label>
         <input className="input-dark" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" required aria-label="Title" />
-        <textarea className="input-dark min-h-24" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Caption — what was happening?" aria-label="Caption" />
+        <textarea className="input-dark min-h-24" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What did you do there? Add the highlights, funny moments, and little details." aria-label="What happened" />
+        <input className="input-dark" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Place or destination (e.g. Yellowstone, New York City)" aria-label="Place or destination" />
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Date</span>
