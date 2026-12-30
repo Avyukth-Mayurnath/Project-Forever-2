@@ -55,7 +55,7 @@ export default function LoungePage() {
       supabase.from('challenges').select('*').order('created_at', { ascending: false }),
       supabase.from('wall_notes').select('*').order('created_at', { ascending: false }),
       supabase.from('reactions').select('*'),
-      supabase.from('profiles').select('id, display_name, role, avatar_url'),
+      supabase.from('profiles').select('id, display_name, username, role, avatar_url'),
     ]);
     for (const e of [c.error, t.error, r.error, p.error, o.error, v.error, ch.error, w.error, re.error, pr.error]) {
       if (e) throw e;
