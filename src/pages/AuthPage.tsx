@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { clearRuntimeConfig, supabase } from '@/lib/supabase';
+import { clearRuntimeConfig, supabase, supabaseAnonKey, supabaseUrl } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { toErrorMessage } from '@/lib/useAsync';
 import { KeyRound, Sparkles, Users } from 'lucide-react';
@@ -54,11 +54,11 @@ export default function AuthPage() {
         throw new Error('Enter a valid email address. It is used privately for account recovery and authentication.');
       }
       if (mode === 'signin') {
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/username-signin`, {
+        const response = await fetch(`${supabaseUrl}/functions/v1/username-signin`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+            apikey: supabaseAnonKey,
           },
           body: JSON.stringify({ username: normalized, password }),
         });
