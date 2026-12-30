@@ -45,7 +45,8 @@ function SetupScreen() {
       return;
     }
     saveRuntimeConfig(cleanUrl, trimmedKey);
-    window.location.reload();
+    // Remove the one-time setup query flag before booting the app.
+    window.location.assign(window.location.pathname);
   }
 
   return (
@@ -98,7 +99,8 @@ export class StartupGuard extends Component<{ children: ReactNode }, BoundarySta
 }
 
 export function ConfigGate({ children }: { children: ReactNode }) {
-  if (supabaseConfigMissing) {
+  const forceSetup = new URLSearchParams(window.location.search).get('setup') === '1';
+  if (forceSetup || supabaseConfigMissing) {
     return <SetupScreen />;
   }
   return <>{children}</>;
