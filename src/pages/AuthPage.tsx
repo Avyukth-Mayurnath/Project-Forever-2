@@ -154,7 +154,7 @@ export default function AuthPage() {
             {busy ? 'One moment…' : mode === 'signin' ? 'Enter the museum' : mode === 'bootstrap' ? 'Create the museum' : 'Join the family'}
           </button>
         </form>
-        <button type="button" onClick={() => { clearRuntimeConfig(); window.location.reload(); }} className="mt-5 w-full text-center font-sans text-xs text-champagne-bright underline decoration-champagne/40 underline-offset-4 hover:text-ivory">Database connection not working? Reconfigure it</button>
+        <button type="button" onClick={() => { clearRuntimeConfig(); window.location.assign('/?setup=1'); }} className="mt-5 w-full text-center font-sans text-xs text-champagne-bright underline decoration-champagne/40 underline-offset-4 hover:text-ivory">Database connection not working? Reconfigure it</button>
         <p className="mt-6 text-center font-serif text-sm italic text-ivory/40">
           {mode === 'bootstrap'
             ? 'First-run setup: this creates the museum and makes you its administrator. It works only while the museum has no members yet.'
