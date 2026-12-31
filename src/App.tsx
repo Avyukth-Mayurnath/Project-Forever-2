@@ -14,7 +14,6 @@ import LoungePage from '@/pages/LoungePage';
 import ForeverPage from '@/pages/ForeverPage';
 import AdminPage from '@/pages/AdminPage';
 import { ConfigGate, StartupGuard } from '@/components/StartupGuard';
-import { Spinner } from '@/components/ui';
 
 function AdminGate() {
   const { profile, isAdmin, userId } = useAuth();
