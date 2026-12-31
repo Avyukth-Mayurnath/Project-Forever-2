@@ -15,7 +15,7 @@ const STAR_POSITIONS = [
 export default function HomePage() {
   const [foundStars, setFoundStars] = useState<number[]>([]);
   const [vaultOpen, setVaultOpen] = useState(false);
-  const [emblemTaps, setEmblemTaps] = useState(0);
+  const [, setEmblemTaps] = useState(0);
   const [secretDoorOpen, setSecretDoorOpen] = useState(false);
 
   const { loading, data } = useAsync(async () => {
