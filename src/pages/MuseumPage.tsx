@@ -6,7 +6,7 @@ import { uploadPhoto } from '@/lib/storage';
 import BulkPhotoUpload from '@/components/BulkPhotoUpload';
 import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
-import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X, MapPin, Sparkles } from 'lucide-react';
+import { Heart, Columns3, History, LayoutGrid, Camera, Images, ChevronLeft, ChevronRight, X, MapPin, Sparkles } from 'lucide-react';
 
 type ViewMode = 'gallery' | 'timeline' | 'yearbook' | 'wall';
 
