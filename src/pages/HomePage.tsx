@@ -21,7 +21,7 @@ export default function HomePage() {
   const { loading, data } = useAsync(async () => {
     const { data, error } = await supabase
       .from('memories')
-      .select('id,title,description,location,memory_date,photo_url,is_sample')
+      .select('id,title,description,location,memory_date,memory_year,photo_url,is_sample')
       .eq('status', 'approved')
       .eq('is_sample', false)
       .order('memory_date', { ascending: false, nullsFirst: false })
