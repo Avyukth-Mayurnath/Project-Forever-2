@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MapPin, CalendarDays, Camera, Compass } from 'lucide-react';
 import { useAsync } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
@@ -11,6 +12,8 @@ function dateLabel(value: string | null) {
 }
 
 export default function TravelsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedPlace = searchParams.get('place')?.trim() ?? '';
   const { loading, error, data, reload } = useAsync(async () => {
     const { data, error } = await supabase
       .from('memories')
@@ -36,6 +39,10 @@ export default function TravelsPage() {
     });
   }, [data]);
 
+  const visibleDestinations = selectedPlace
+    ? destinations.filter(([place]) => place.toLocaleLowerCase() === selectedPlace.toLocaleLowerCase())
+    : destinations;
+
   if (loading) return <Spinner label="Unfolding the travel journal" />;
   if (error) return <ErrorNotice message={error} onRetry={reload} />;
 
@@ -56,13 +63,20 @@ export default function TravelsPage() {
         <div><p className="font-display text-3xl text-champagne-bright">{years.size}</p><p className="eyebrow mt-1">Years explored</p></div>
       </section>
 
-      {destinations.length === 0 ? (
+      {selectedPlace && (
+        <div className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-between gap-3 border border-champagne/20 bg-navy-900/40 px-4 py-3">
+          <p className="font-serif text-sm text-ivory/70">Timeline destination: <span className="text-champagne-bright">{selectedPlace}</span></p>
+          <button onClick={() => setSearchParams({})} className="font-sans text-[10px] uppercase tracking-widest2 text-champagne underline decoration-champagne/30 underline-offset-4 hover:text-champagne-bright">Show all destinations</button>
+        </div>
+      )}
+
+      {visibleDestinations.length === 0 ? (
         <div className="mx-auto mt-12 max-w-2xl">
-          <EmptyState title="The map is waiting for its first pin" hint="When you add a memory or trip in the Museum, enter its destination in the location field. It will appear here automatically. No photograph is needed." />
+          <EmptyState title={selectedPlace ? 'No matching destination found' : 'The map is waiting for its first pin'} hint={selectedPlace ? 'This location may not have a travel memory yet. Add a memory with the same destination name in the Museum.' : 'When you add a memory or trip in the Museum, enter its destination in the location field. It will appear here automatically. No photograph is needed.'} />
         </div>
       ) : (
         <div className="mx-auto mt-12 max-w-4xl space-y-12">
-          {destinations.map(([place, memories]) => (
+          {visibleDestinations.map(([place, memories]) => (
             <section key={place} className="border-l border-champagne/35 pl-5 sm:pl-8">
               <div className="flex items-center gap-3">
                 <MapPin className="h-5 w-5 text-champagne" aria-hidden />
