@@ -195,7 +195,7 @@ export default function MuseumPage() {
         ) : mode === 'gallery' ? (
           <GalleryView memories={rest} onOpen={openInViewer} />
         ) : mode === 'timeline' ? (
-          <TimelineView memories={rest} onOpen={openInViewer} />
+          <TimelineView memories={visible} onOpen={openInViewer} />
         ) : mode === 'yearbook' ? (
           <YearOverviewView memories={visible} onOpen={openInViewer} />
         ) : (
@@ -321,6 +321,17 @@ function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Me
                   {formatDate(m.memory_date!, { month: 'long', day: 'numeric' })}
                 </p>
                 <h4 className="font-display text-base leading-snug text-ivory group-hover:text-champagne-bright">{m.title}</h4>
+                {m.location?.trim() && (
+                  <a
+                    href={`/travels?place=${encodeURIComponent(m.location.trim())}`}
+                    onClick={(event) => event.stopPropagation()}
+                    className="mt-2 inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-widest2 text-champagne/75 underline decoration-champagne/30 underline-offset-4 transition-colors hover:text-champagne-bright"
+                    aria-label={`Explore ${m.location} in Our Travels`}
+                  >
+                    <MapPin className="h-3 w-3" aria-hidden />
+                    {m.location}
+                  </a>
+                )}
               </button>
             ))}
           </div>
