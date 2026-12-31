@@ -17,7 +17,7 @@ export default function Doors({ children }: { children: React.ReactNode }) {
   function enter() {
     if (phase !== 'closed' || loading) return;
     setPhase('open');
-    setTimeout(() => navigate(userId ? '/museum' : '/auth'), 1200);
+    setTimeout(() => navigate(userId ? '/' : '/auth'), 1200);
   }
 
   if (phase === 'gone') return <>{children}</>;
