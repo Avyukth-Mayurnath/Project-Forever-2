@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { uploadPhoto } from '@/lib/storage';
 import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
-import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X, MapPin } from 'lucide-react';
+import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X, MapPin, Sparkles } from 'lucide-react';
 
 type ViewMode = 'gallery' | 'timeline' | 'yearbook' | 'wall';
 
@@ -589,8 +589,44 @@ function ShareMemoryForm({
   const [people, setPeople] = useState('');
   const [collectionId, setCollectionId] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [captionBusy, setCaptionBusy] = useState(false);
+  const [captionError, setCaptionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function suggestPhotoCaption() {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setCaptionError('Choose an image smaller than 4 MB for AI caption suggestions.');
+      return;
+    }
+    setCaptionBusy(true);
+    setCaptionError(null);
+    try {
+      const photoDataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read this photo.'));
+        reader.onerror = () => reject(new Error('Could not read this photo.'));
+        reader.readAsDataURL(file);
+      });
+      const { data, error } = await supabase.functions.invoke('forever-ai', {
+        body: {
+          task: 'photo_caption',
+          photoDataUrl,
+          message: 'Suggest a thoughtful title and caption for this family photograph.',
+          history: [],
+        },
+      });
+      if (error) throw error;
+      if (!data?.title || !data?.caption) throw new Error('The Archivist could not create a title and caption. Please try again.');
+      setTitle(data.title);
+      setDescription(data.caption);
+    } catch (err) {
+      setCaptionError(toErrorMessage(err));
+    } finally {
+      setCaptionBusy(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -647,10 +683,18 @@ function ShareMemoryForm({
           <input
             type="file"
             accept="image/*"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => { setFile(e.target.files?.[0] ?? null); setCaptionError(null); }}
+
             className="w-full font-sans text-sm text-ivory/60 file:mr-3 file:border file:border-champagne/40 file:bg-transparent file:px-3 file:py-1.5 file:text-xs file:uppercase file:tracking-widest2 file:text-champagne"
           />
         </label>
+        {file && <div className="space-y-2">
+          <button type="button" onClick={() => void suggestPhotoCaption()} disabled={captionBusy} className="btn-ghost flex w-full items-center justify-center gap-2 disabled:opacity-50">
+            <Sparkles className="h-4 w-4" aria-hidden /> {captionBusy ? 'Writing a thoughtful caption…' : 'Suggest a title & caption with FOREVER AI'}
+          </button>
+          <p className="font-serif text-xs italic text-ivory/45">The selected photo is sent securely to the AI service for this suggestion. Review and edit the words before saving.</p>
+          {captionError && <p role="alert" className="border border-amber-300/20 bg-amber-900/10 px-3 py-2 text-xs text-amber-100/80">{captionError}</p>}
+        </div>}
         <input className="input-dark" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" required aria-label="Title" />
         <textarea className="input-dark min-h-24" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What did you do there? Add the highlights, funny moments, and little details." aria-label="What happened" />
         <input className="input-dark" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Place or destination (e.g. Yellowstone, New York City)" aria-label="Place or destination" />
