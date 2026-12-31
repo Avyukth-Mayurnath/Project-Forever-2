@@ -36,6 +36,8 @@ export interface Memory {
   description: string | null;
   location: string | null;
   memory_date: string | null;
+  memory_year: number | null;
+  import_key: string | null;
   people: string[];
   photo_url: string | null;
   photo_path: string | null;
