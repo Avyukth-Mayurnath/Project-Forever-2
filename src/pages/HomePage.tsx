@@ -24,6 +24,7 @@ export default function HomePage() {
       .select('id,title,description,location,memory_date,memory_year,photo_url,is_sample')
       .eq('status', 'approved')
       .eq('is_sample', false)
+      .order('memory_year', { ascending: false, nullsFirst: false })
       .order('memory_date', { ascending: false, nullsFirst: false })
       .limit(3);
     if (error) throw error;
