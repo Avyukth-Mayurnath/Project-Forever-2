@@ -6,12 +6,6 @@ import { supabase } from '@/lib/supabase';
 import type { Memory } from '@/lib/types';
 import { Spinner } from '@/components/ui';
 
-const STAR_POSITIONS = [
-  'left-[8%] top-[12%]', 'left-[25%] top-[4%]', 'left-[48%] top-[15%]',
-  'right-[25%] top-[6%]', 'right-[8%] top-[20%]', 'left-[20%] bottom-[12%]',
-  'right-[18%] bottom-[8%]',
-];
-
 export default function HomePage() {
   const [foundStars, setFoundStars] = useState<number[]>([]);
   const [vaultOpen, setVaultOpen] = useState(false);
@@ -51,14 +45,27 @@ export default function HomePage() {
   }
 
   return (
-    <div className="animate-fadeUp space-y-20 sm:space-y-28">
+    <div className="relative animate-fadeUp space-y-20 sm:space-y-28">
+      <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+        {[
+          'left-[7%] top-[9rem]', 'right-[11%] top-[25rem]',
+          'left-[18%] top-[48rem]', 'right-[6%] top-[70rem]',
+          'left-[9%] top-[94rem]', 'right-[20%] top-[117rem]',
+          'left-[48%] top-[139rem]',
+        ].map((position, index) => (
+          <button key={index} type="button" tabIndex={-1} aria-hidden="true" onClick={() => findStar(index)}
+            className={`pointer-events-auto absolute ${position} h-4 w-4 rounded-full text-champagne/0 hover:text-champagne/20`}>
+            <Star className="h-2 w-2" fill="currentColor" />
+          </button>
+        ))}
+      </div>
       <section className="relative flex min-h-[68vh] flex-col items-center justify-center overflow-hidden border-y border-champagne/15 px-5 py-20 text-center">
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           <div className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-champagne/[0.07]" />
           <div className="absolute left-1/2 top-1/2 h-[25rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-champagne/[0.09]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(201,169,97,0.10),transparent_65%)]" />
         </div>
-        <button onClick={tapEmblem} aria-label="Project Forever family emblem" className="relative mb-8 flex h-16 w-16 items-center justify-center rounded-full border border-champagne/45 font-display text-2xl text-champagne transition-colors hover:bg-champagne/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne">PF</button>
+        <div onClick={tapEmblem} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tapEmblem(); } }} role="button" tabIndex={0} aria-label="Project Forever" className="relative mb-8 flex h-16 w-16 cursor-default items-center justify-center rounded-full border border-champagne/45 font-display text-2xl text-champagne">PF</div>
         <p className="eyebrow relative">A little world made of our moments</p>
         <h1 className="gold-text gold-shimmer relative mt-5 font-display text-5xl font-semibold leading-tight sm:text-7xl">PROJECT<br className="sm:hidden" /> FOREVER</h1>
         <p className="relative mt-7 font-display text-2xl text-ivory sm:text-3xl">Welcome, Amma and Appa.</p>
@@ -104,17 +111,6 @@ export default function HomePage() {
             </Link>)}
           </div>
         ) : <div className="mt-6 border border-champagne/15 bg-navy-900/35 p-8 text-center"><Heart className="mx-auto h-5 w-5 text-champagne/70" aria-hidden /><p className="mt-3 font-display text-xl text-ivory">The next memory is waiting to be added.</p><p className="mt-2 font-serif text-sm italic text-ivory/50">Start with a trip, a celebration or an ordinary day worth remembering.</p><Link to="/museum" className="btn-ghost mt-5">Add a memory</Link></div>}
-      </section>
-
-      <section className="relative mx-auto max-w-5xl overflow-hidden border border-champagne/20 bg-navy-900/45 px-6 py-12 text-center sm:px-12">
-        <p className="eyebrow">A small secret for the curious</p>
-        <h2 className="mt-3 font-display text-3xl text-ivory">Seven stars. One hidden surprise.</h2>
-        <p className="mx-auto mt-3 max-w-xl font-serif text-base italic text-ivory/55">Somewhere in this little constellation are seven stars waiting to be found. Every one brings you closer to a secret.</p>
-        <div className="relative mx-auto mt-8 h-44 max-w-2xl" aria-label="Find all seven hidden stars">
-          {STAR_POSITIONS.map((position, index) => <button key={index} onClick={() => findStar(index)} aria-label={foundStars.includes(index) ? `Star ${index + 1} found` : `Find star ${index + 1}`} className={`absolute ${position} rounded-full p-3 transition-all hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne ${foundStars.includes(index) ? 'text-champagne-bright drop-shadow-[0_0_12px_rgba(227,200,127,0.8)]' : 'text-champagne/35 hover:text-champagne'}`}><Star className={`h-5 w-5 ${foundStars.includes(index) ? 'fill-current' : ''}`} aria-hidden /></button>)}
-        </div>
-        <p className="font-sans text-[10px] uppercase tracking-widest2 text-champagne/65">{foundStars.length} of 7 stars discovered</p>
-        <div className="mx-auto mt-4 h-1 max-w-xs overflow-hidden bg-ivory/10"><div className="h-full bg-champagne transition-all" style={{width:`${foundStars.length / 7 * 100}%`}} /></div>
       </section>
 
       <section className="mx-auto max-w-4xl border-t border-champagne/15 pt-12 text-center">
