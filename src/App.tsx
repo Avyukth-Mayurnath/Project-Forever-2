@@ -12,6 +12,7 @@ import FamePage from '@/pages/FamePage';
 import FuturePage from '@/pages/FuturePage';
 import LoungePage from '@/pages/LoungePage';
 import ForeverPage from '@/pages/ForeverPage';
+import ForeverAIPage from '@/pages/ForeverAIPage';
 import AdminPage from '@/pages/AdminPage';
 import { ConfigGate, StartupGuard } from '@/components/StartupGuard';
 
@@ -34,6 +35,7 @@ const router = createBrowserRouter([{ path: '/', element: <Doors><Outlet /></Doo
     { path: 'future', element: <FuturePage /> },
     { path: 'lounge', element: <LoungePage /> },
     { path: 'forever', element: <ForeverPage /> },
+    { path: 'forever-ai', element: <ForeverAIPage /> },
   ] }, { path: 'admin', element: <AdminGate /> }] },
   { path: '*', element: <Navigate to="/" replace /> },
 ] }]);

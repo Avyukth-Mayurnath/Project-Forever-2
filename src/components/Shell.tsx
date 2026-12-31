@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutGrid, ScrollText, Award, Compass, MessagesSquare, Heart, ShieldCheck, LogOut, Menu, X, MapPin, Sparkles } from 'lucide-react';
+import { LayoutGrid, ScrollText, Award, Compass, MessagesSquare, Heart, ShieldCheck, LogOut, Menu, X, MapPin, Sparkles, Bot } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { Spinner } from '@/components/ui';
 
@@ -9,6 +9,7 @@ const NAV = [
   { to: '/museum', label: 'Museum', icon: LayoutGrid },
   { to: '/travels', label: 'Our Travels', icon: MapPin },
   { to: '/memory-of-the-day', label: 'Memory of the Day', icon: Sparkles },
+  { to: '/forever-ai', label: 'FOREVER AI', icon: Bot },
   { to: '/tributes', label: 'Amma & Appa', icon: Heart },
   { to: '/hall-of-fame', label: 'Hall of Fame', icon: Award },
   { to: '/future', label: 'Future Wing', icon: Compass },
