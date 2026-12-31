@@ -63,10 +63,13 @@ Deno.serve(async (req: Request) => {
     const instructions = photoCaptionTask
       ? `You are FOREVER AI, a private family photo-caption assistant.
 - Describe only details clearly visible in the supplied photograph.
-- Do not identify people or infer relationships, private traits, dates, locations, or events.
+- Do not identify people or infer relationships or private traits.
 - Do not use or request any family archive information for this task.
 - Write one warm, understated title and one concise caption.
-- Return only valid JSON with exactly two string fields: title and caption.
+- Also choose suggestedTrip from exactly: "new-zealand-2026", "india-2026", "cambodia-2026", or "unsorted".
+- Choose a trip only when a clearly recognizable landmark or distinctive visual evidence strongly supports it. Generic scenery, people, food, or indoor photos must be "unsorted".
+- Never infer an exact date, exact location, or people’s identities.
+- Return only valid JSON with exactly three string fields: title, caption, and suggestedTrip.
 - Keep the content age-appropriate and do not invent a personal story.`
       : `You are FOREVER AI, the private family archivist inside Project Forever, a digital museum made for Amma and Appa.
 
@@ -94,7 +97,7 @@ ${JSON.stringify(archive)}`;
 
     const aiInput = photoCaptionTask
       ? [{ role: 'user', content: [
-          { type: 'input_text', text: 'Create a sweet, thoughtful, concise title and caption for this family photograph. Only mention details visible in the image; do not guess who, where, or when.' },
+          { type: 'input_text', text: 'Create a thoughtful concise title and caption using only visible details. Also classify the photo as new-zealand-2026, india-2026, cambodia-2026, or unsorted. Use a trip only for a clearly recognizable landmark or distinctive visual evidence; otherwise use unsorted. Never guess people or dates. Return JSON with title, caption, suggestedTrip.' },
           { type: 'input_image', image_url: photoDataUrl, detail: 'high' },
         ] }]
       : history;
@@ -146,7 +149,13 @@ ${JSON.stringify(archive)}`;
       try {
         const parsed = JSON.parse(reply.trim());
         if (typeof parsed.title !== 'string' || typeof parsed.caption !== 'string') throw new Error('Invalid caption response');
-        return Response.json({ title: parsed.title.slice(0, 120), caption: parsed.caption.slice(0, 600) }, { headers: corsHeaders });
+        const allowedTrips = ['new-zealand-2026', 'india-2026', 'cambodia-2026'];
+        const suggestedTrip = allowedTrips.includes(parsed.suggestedTrip) ? parsed.suggestedTrip : 'unsorted';
+        return Response.json({
+          title: parsed.title.slice(0, 120),
+          caption: parsed.caption.slice(0, 600),
+          suggestedTrip,
+        }, { headers: corsHeaders });
       } catch {
         return Response.json({ error: 'The Archivist could not format the photo caption. Please try again.' }, { status: 502, headers: corsHeaders });
       }
