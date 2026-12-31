@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { Spinner } from '@/components/ui';
 
 const NAV = [
+  { to: '/', label: 'Home', icon: Heart },
   { to: '/museum', label: 'Museum', icon: LayoutGrid },
   { to: '/travels', label: 'Our Travels', icon: MapPin },
   { to: '/memory-of-the-day', label: 'Memory of the Day', icon: Sparkles },
@@ -22,7 +23,7 @@ export default function Shell() {
   return <div className="min-h-screen texture-vignette">
     <header className="sticky top-0 z-40 border-b border-champagne/15 bg-navy-950/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <NavLink to="/museum" className="flex items-center gap-3"><span className="gold-text font-display text-lg font-semibold tracking-wide">PROJECT FOREVER</span></NavLink>
+        <NavLink to="/" className="flex items-center gap-3"><span className="gold-text font-display text-lg font-semibold tracking-wide">PROJECT FOREVER</span></NavLink>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">{NAV.map((item) => <NavLink key={item.to} to={item.to} className={({ isActive }) => `flex items-center gap-2 px-3 py-2 font-sans text-[11px] uppercase tracking-widest2 transition-colors ${isActive ? 'text-champagne-bright' : 'text-ivory/60 hover:text-ivory'}`}><item.icon className="h-3.5 w-3.5" aria-hidden />{item.label}</NavLink>)}</nav>
         <div className="flex items-center gap-2">
           {isAdmin && <NavLink to="/admin" className="hidden items-center gap-2 border border-champagne/40 px-3 py-2 font-sans text-[11px] uppercase tracking-widest2 text-champagne-bright transition-colors hover:bg-champagne/10 sm:flex"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Admin</NavLink>}

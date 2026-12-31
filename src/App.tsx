@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import Doors from '@/components/Doors';
 import Shell, { RequireAuth } from '@/components/Shell';
 import AuthPage from '@/pages/AuthPage';
+import HomePage from '@/pages/HomePage';
 import MuseumPage from '@/pages/MuseumPage';
 import TravelsPage from '@/pages/TravelsPage';
 import MemoryOfTheDayPage from '@/pages/MemoryOfTheDayPage';
@@ -23,7 +24,7 @@ function AdminGate() {
 }
 
 const router = createBrowserRouter([{ path: '/', element: <Doors><Outlet /></Doors>, children: [
-  { index: true, element: <HomeRedirect /> },
+  { index: true, element: <HomePage /> },
   { path: 'auth', element: <AuthPage /> },
   { element: <RequireAuth />, children: [{ element: <Shell />, children: [
     { path: 'museum', element: <MuseumPage /> },
@@ -38,11 +39,6 @@ const router = createBrowserRouter([{ path: '/', element: <Doors><Outlet /></Doo
   { path: '*', element: <Navigate to="/" replace /> },
 ] }]);
 
-function HomeRedirect() {
-  const { loading, userId } = useAuth();
-  if (loading) return <Spinner label="Opening your museum" />;
-  return userId ? <Navigate to="/museum" replace /> : <Navigate to="/auth" replace />;
-}
 export default function App() {
   return <StartupGuard><ConfigGate><AuthProvider><RouterProvider router={router} /></AuthProvider></ConfigGate></StartupGuard>;
 }
