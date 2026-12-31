@@ -121,7 +121,7 @@ function MemoriesAdmin({ familyId }: { familyId: string }) {
                 {m.is_sample && <SampleTag />}
               </div>
               <p className="mt-1 font-sans text-[10px] uppercase tracking-widest2 text-ivory/40">
-                {m.status} · {m.memory_date ?? 'undated'}
+                {m.status} · {m.memory_date ?? (m.memory_year ? `${m.memory_year} · exact date not recorded` : 'undated')}
               </p>
               <div className="mt-3 flex gap-2">
                 <button onClick={() => setEditing(m)} className="btn-ghost flex-1 px-2 py-1.5 text-[10px]">Edit</button>
