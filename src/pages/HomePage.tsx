@@ -17,7 +17,6 @@ export default function HomePage() {
   const [vaultOpen, setVaultOpen] = useState(false);
   const [emblemTaps, setEmblemTaps] = useState(0);
   const [secretDoorOpen, setSecretDoorOpen] = useState(false);
-  const [hiddenNoteOpen, setHiddenNoteOpen] = useState(false);
 
   const { loading, data } = useAsync(async () => {
     const { data, error } = await supabase
@@ -126,7 +125,6 @@ export default function HomePage() {
       {vaultOpen && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/90 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vault-title"><div className="relative w-full max-w-lg border border-champagne/40 bg-navy-900 p-8 text-center shadow-2xl"><button onClick={() => setVaultOpen(false)} className="absolute right-4 top-3 px-2 py-1 text-ivory/50 hover:text-ivory" aria-label="Close vault">×</button><Sparkles className="mx-auto h-7 w-7 text-champagne" aria-hidden /><p className="eyebrow mt-4">Secret unlocked</p><h2 id="vault-title" className="mt-2 font-display text-3xl text-ivory">The Forever Vault</h2><p className="mt-4 font-serif text-lg italic leading-relaxed text-ivory/70">The best parts of our story aren't kept in a place. They're carried in the moments we share, the places we return to, and the memories we keep choosing to remember.</p><p className="mt-5 font-sans text-[10px] uppercase tracking-widest2 text-champagne">Every moment. Always.</p><button onClick={() => setVaultOpen(false)} className="btn-gold mt-7">Keep exploring</button></div></div>}
 
       {secretDoorOpen && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/90 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="secret-door-title"><div className="relative w-full max-w-md border border-champagne/40 bg-navy-900 p-8 text-center"><button onClick={() => setSecretDoorOpen(false)} className="absolute right-4 top-3 px-2 py-1 text-ivory/50 hover:text-ivory" aria-label="Close secret message">×</button><p className="eyebrow">You found the secret door</p><h2 id="secret-door-title" className="mt-3 font-display text-3xl text-ivory">A note just for you</h2><p className="mt-4 font-serif text-lg italic text-ivory/70">Amma and Appa, this little corner of the internet is a reminder that every chapter of our family story matters.</p><button onClick={() => setSecretDoorOpen(false)} className="btn-ghost mt-6">Back to the story</button></div></div>}
-      {hiddenNoteOpen && <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-950/90 p-5"><div className="border border-champagne/40 bg-navy-900 p-8 text-center"><p className="eyebrow">A hidden note</p><p className="mt-3 font-serif text-lg italic text-ivory/70">The smallest moments often become the stories we tell for years.</p><button onClick={() => setHiddenNoteOpen(false)} className="btn-ghost mt-5">Close</button></div></div>}
     </div>
   );
 }
