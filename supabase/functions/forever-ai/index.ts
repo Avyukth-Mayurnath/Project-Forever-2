@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const photoCaptionTask = body.task === 'photo_caption';
     const photoDataUrl = typeof body.photoDataUrl === 'string' ? body.photoDataUrl : '';
-    if (photoCaptionTask && (!/^data:image\\/(jpeg|png|webp);base64,/i.test(photoDataUrl) || photoDataUrl.length > 6_000_000)) {
+    if (photoCaptionTask && (!/^data:image\/(jpeg|png|webp);base64,/i.test(photoDataUrl) || photoDataUrl.length > 6_000_000)) {
       return Response.json({ error: 'Use a JPEG, PNG, or WebP image smaller than 4 MB.' }, { status: 400, headers: corsHeaders });
     }
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 1200) : '';
