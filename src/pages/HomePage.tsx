@@ -1,29 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, Compass, Heart, MapPin, Sparkles, Star } from 'lucide-react';
-import { useAsync } from '@/lib/useAsync';
-import { supabase } from '@/lib/supabase';
-import type { Memory } from '@/lib/types';
-import { Spinner } from '@/components/ui';
 
 export default function HomePage() {
   const [foundStars, setFoundStars] = useState<number[]>([]);
   const [vaultOpen, setVaultOpen] = useState(false);
   const [, setEmblemTaps] = useState(0);
   const [secretDoorOpen, setSecretDoorOpen] = useState(false);
-
-  const { loading, data } = useAsync(async () => {
-    const { data, error } = await supabase
-      .from('memories')
-      .select('id,title,description,location,memory_date,memory_year,photo_url,is_sample')
-      .eq('status', 'approved')
-      .eq('is_sample', false)
-      .order('memory_year', { ascending: false, nullsFirst: false })
-      .order('memory_date', { ascending: false, nullsFirst: false })
-      .limit(3);
-    if (error) throw error;
-    return data as Memory[];
-  }, []);
 
   useEffect(() => {
     if (foundStars.length === 7) setVaultOpen(true);
@@ -104,13 +87,20 @@ export default function HomePage() {
           <div><p className="eyebrow">Little pieces of forever</p><h2 className="mt-2 font-display text-3xl text-ivory sm:text-4xl">Recent memories</h2></div>
           <Link to="/museum" className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne hover:text-champagne-bright">Visit the museum <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
-        {loading ? <div className="mt-8"><Spinner label="Gathering family memories" /></div> : data?.length ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {data.map((memory) => <Link key={memory.id} to="/museum" className="border border-champagne/15 bg-navy-900/45 p-5 transition-colors hover:border-champagne/45">
-              <p className="eyebrow">{memory.location || 'A family moment'}</p><h3 className="mt-3 font-display text-xl text-ivory">{memory.title}</h3>{memory.description && <p className="mt-2 line-clamp-3 font-serif text-sm text-ivory/55">{memory.description}</p>}
-            </Link>)}
-          </div>
-        ) : <div className="mt-6 border border-champagne/15 bg-navy-900/35 p-8 text-center"><Heart className="mx-auto h-5 w-5 text-champagne/70" aria-hidden /><p className="mt-3 font-display text-xl text-ivory">The next memory is waiting to be added.</p><p className="mt-2 font-serif text-sm italic text-ivory/50">Start with a trip, a celebration or an ordinary day worth remembering.</p><Link to="/museum" className="btn-ghost mt-5">Add a memory</Link></div>}
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {[
+            { name: 'New Zealand', date: 'Late March 2026', detail: 'A South Island journey through mountains, lakes, wildlife and unforgettable landscapes.' },
+            { name: 'India', date: 'June 18 – July 20, 2026 (approx.)', detail: 'Time together across Kerala, Shirdi and Vijayawada, with temple visits and family moments.' },
+            { name: 'Cambodia', date: 'Late November 2026', detail: 'Ancient temples, floating villages, local crafts and discoveries across Cambodia.' },
+          ].map((trip) => (
+            <Link key={trip.name} to="/travels" className="group border border-champagne/15 bg-navy-900/45 p-5 transition-colors hover:border-champagne/45">
+              <p className="eyebrow">{trip.date}</p>
+              <h3 className="mt-3 font-display text-xl text-ivory group-hover:text-champagne-bright">{trip.name}</h3>
+              <p className="mt-2 font-serif text-sm leading-relaxed text-ivory/55">{trip.detail}</p>
+              <span className="mt-5 inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne/75">Explore this journey <ArrowRight className="h-3 w-3" aria-hidden /></span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="mx-auto max-w-4xl border-t border-champagne/15 pt-12 text-center">
