@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { uploadPhoto } from '@/lib/storage';
 import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
-import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X, MapPin } from 'lucide-react';
 
 type ViewMode = 'gallery' | 'timeline' | 'yearbook' | 'wall';
 
@@ -195,7 +195,7 @@ export default function MuseumPage() {
         ) : mode === 'gallery' ? (
           <GalleryView memories={rest} onOpen={openInViewer} />
         ) : mode === 'timeline' ? (
-          <TimelineView memories={rest} onOpen={openInViewer} />
+          <TimelineView memories={visible} onOpen={openInViewer} />
         ) : mode === 'yearbook' ? (
           <YearOverviewView memories={visible} onOpen={openInViewer} />
         ) : (
@@ -309,19 +309,31 @@ function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Me
           </div>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {byYear.get(year)!.map((m) => (
-              <button key={m.id} onClick={() => onOpen(m)} className="group text-left">
-                <div className="relative aspect-[4/3] overflow-hidden border border-champagne/15">
-                  {m.photo_url ? (
-                    <img src={m.photo_url} alt={m.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  ) : (
-                    <div className="flex h-full items-center justify-center bg-navy-800 font-display text-3xl text-champagne/30">PF</div>
-                  )}
-                </div>
-                <p className="mt-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">
-                  {formatDate(m.memory_date!, { month: 'long', day: 'numeric' })}
-                </p>
-                <h4 className="font-display text-base leading-snug text-ivory group-hover:text-champagne-bright">{m.title}</h4>
-              </button>
+              <article key={m.id} className="group">
+                <button onClick={() => onOpen(m)} className="block w-full text-left">
+                  <div className="relative aspect-[4/3] overflow-hidden border border-champagne/15">
+                    {m.photo_url ? (
+                      <img src={m.photo_url} alt={m.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center bg-navy-800 font-display text-3xl text-champagne/30">PF</div>
+                    )}
+                  </div>
+                  <p className="mt-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">
+                    {formatDate(m.memory_date!, { month: 'long', day: 'numeric' })}
+                  </p>
+                  <h4 className="font-display text-base leading-snug text-ivory group-hover:text-champagne-bright">{m.title}</h4>
+                </button>
+                {m.location?.trim() && (
+                  <a
+                    href={`/travels?place=${encodeURIComponent(m.location.trim())}`}
+                    className="mt-2 inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-widest2 text-champagne/75 underline decoration-champagne/30 underline-offset-4 transition-colors hover:text-champagne-bright"
+                    aria-label={`Explore ${m.location} in Our Travels`}
+                  >
+                    <MapPin className="h-3 w-3" aria-hidden />
+                    {m.location}
+                  </a>
+                )}
+              </article>
             ))}
           </div>
         </section>
