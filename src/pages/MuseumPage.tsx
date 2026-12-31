@@ -3,6 +3,7 @@ import { useAsync, toErrorMessage } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { uploadPhoto } from '@/lib/storage';
+import BulkPhotoUpload from '@/components/BulkPhotoUpload';
 import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
 import { Heart, Columns3, History, LayoutGrid, Camera, ChevronLeft, ChevronRight, X, MapPin, Sparkles } from 'lucide-react';
@@ -24,6 +25,7 @@ export default function MuseumPage() {
   const [activeCollection, setActiveCollection] = useState<string | null>(null);
   const [detail, setDetail] = useState<Merged | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const { loading, error, data, reload } = useAsync(async () => {
     const [mem, cols, react] = await Promise.all([
@@ -157,9 +159,14 @@ export default function MuseumPage() {
         </div>
 
         {profile && (
-          <button onClick={() => setShareOpen(true)} className="btn-gold">
-            <Camera className="h-4 w-4" aria-hidden /> Add a memory or trip
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button onClick={() => setShareOpen(true)} className="btn-gold">
+              <Camera className="h-4 w-4" aria-hidden /> Add a memory or trip
+            </button>
+            <button onClick={() => setBulkOpen(true)} className="btn-ghost flex items-center gap-2">
+              <Images className="h-4 w-4" aria-hidden /> Upload a batch of photos
+            </button>
+          </div>
         )}
       </div>
 
@@ -224,6 +231,12 @@ export default function MuseumPage() {
           setShareOpen(false);
           reload();
         }}
+      />
+      <BulkPhotoUpload
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        collections={collections}
+        onUploaded={reload}
       />
     </div>
   );
