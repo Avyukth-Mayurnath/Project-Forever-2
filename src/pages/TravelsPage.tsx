@@ -6,8 +6,8 @@ import { supabase } from '@/lib/supabase';
 import type { Memory } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag } from '@/components/ui';
 
-function dateLabel(value: string | null) {
-  if (!value) return 'Date not recorded';
+function dateLabel(value: string | null, year: number | null) {
+  if (!value) return year ? `${year} · exact date not recorded` : 'Date not recorded';
   return new Date(value + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
@@ -47,7 +47,7 @@ export default function TravelsPage() {
   if (error) return <ErrorNotice message={error} onRetry={reload} />;
 
   const trips = data ?? [];
-  const years = new Set(trips.filter((m) => m.memory_date).map((m) => new Date(m.memory_date! + 'T00:00:00').getFullYear()));
+  const years = new Set(trips.map((m) => m.memory_year ?? (m.memory_date ? new Date(m.memory_date + 'T00:00:00').getFullYear() : null)).filter((year): year is number => year !== null));
 
   return (
     <div className="animate-fadeUp">
@@ -89,7 +89,7 @@ export default function TravelsPage() {
                 {memories.map((memory) => (
                   <article key={memory.id} className="frame-gold bg-navy-900/60 p-5">
                     {memory.photo_url && <img src={memory.photo_url} alt={memory.title} loading="lazy" className="mb-4 aspect-[16/9] w-full object-cover" />}
-                    <div className="flex items-center gap-2 text-champagne/70"><CalendarDays className="h-3.5 w-3.5" aria-hidden /><span className="font-sans text-[10px] uppercase tracking-widest2">{dateLabel(memory.memory_date)}</span></div>
+                    <div className="flex items-center gap-2 text-champagne/70"><CalendarDays className="h-3.5 w-3.5" aria-hidden /><span className="font-sans text-[10px] uppercase tracking-widest2">{dateLabel(memory.memory_date, memory.memory_year)}</span></div>
                     <div className="mt-2 flex items-start justify-between gap-2"><h3 className="font-display text-xl text-ivory">{memory.title}</h3>{memory.is_sample && <SampleTag />}</div>
                     {memory.description && <p className="mt-2 whitespace-pre-line font-serif leading-relaxed text-ivory/65">{memory.description}</p>}
                     {!memory.photo_url && <p className="mt-4 flex items-center gap-2 font-sans text-[10px] uppercase tracking-widest text-ivory/35"><Camera className="h-3 w-3" aria-hidden /> Photograph can be added later</p>}

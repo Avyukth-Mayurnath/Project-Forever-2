@@ -282,11 +282,11 @@ function GalleryView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Mer
 /* --------------------------- Timeline, by year ------------------------------ */
 
 function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Merged) => void }) {
-  const withDates = memories.filter((m) => m.memory_date);
-  const without = memories.filter((m) => !m.memory_date);
+  const withDates = memories.filter((m) => m.memory_date || m.memory_year);
+  const without = memories.filter((m) => !m.memory_date && !m.memory_year);
   const byYear = new Map<number, Merged[]>();
   for (const m of withDates) {
-    const y = new Date(m.memory_date! + 'T00:00:00').getFullYear();
+    const y = m.memory_year ?? new Date(m.memory_date! + 'T00:00:00').getFullYear();
     if (!byYear.has(y)) byYear.set(y, []);
     byYear.get(y)!.push(m);
   }
@@ -319,7 +319,7 @@ function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Me
                     )}
                   </div>
                   <p className="mt-2 font-sans text-[10px] uppercase tracking-widest2 text-champagne">
-                    {formatDate(m.memory_date!, { month: 'long', day: 'numeric' })}
+                    {m.memory_date ? formatDate(m.memory_date, { month: 'long', day: 'numeric' }) : `Date not recorded · ${year}`}
                   </p>
                   <h4 className="font-display text-base leading-snug text-ivory group-hover:text-champagne-bright">{m.title}</h4>
                 </button>
@@ -359,11 +359,11 @@ function TimelineView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Me
 
 /* ---------------------------- Year in review -------------------------------- */
 function YearOverviewView({ memories, onOpen }: { memories: Merged[]; onOpen: (m: Merged) => void }) {
-  const dated = memories.filter((m) => m.memory_date);
-  const undated = memories.filter((m) => !m.memory_date);
+  const dated = memories.filter((m) => m.memory_date || m.memory_year);
+  const undated = memories.filter((m) => !m.memory_date && !m.memory_year);
   const byYear = new Map<number, Merged[]>();
   for (const memory of dated) {
-    const year = new Date(memory.memory_date! + 'T00:00:00').getFullYear();
+    const year = memory.memory_year ?? new Date(memory.memory_date! + 'T00:00:00').getFullYear();
     if (!byYear.has(year)) byYear.set(year, []);
     byYear.get(year)!.push(memory);
   }
@@ -417,7 +417,7 @@ function YearOverviewView({ memories, onOpen }: { memories: Merged[]; onOpen: (m
                           )}
                           {memory.is_sample && <SampleTag className="absolute right-2 top-2" />}
                         </div>
-                        <p className="mt-3 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{formatDate(memory.memory_date!, { month: 'long', day: 'numeric' })}</p>
+                        <p className="mt-3 font-sans text-[10px] uppercase tracking-widest2 text-champagne">{memory.memory_date ? formatDate(memory.memory_date, { month: 'long', day: 'numeric' }) : `Date not recorded · ${year}`}</p>
                         <h5 className="font-display text-lg text-ivory group-hover:text-champagne-bright">{memory.title}</h5>
                         {memory.description && <p className="mt-1 line-clamp-3 font-serif text-sm text-ivory/55">{memory.description}</p>}
                       </button>
