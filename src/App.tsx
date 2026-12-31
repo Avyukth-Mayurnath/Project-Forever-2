@@ -24,9 +24,9 @@ function AdminGate() {
 }
 
 const router = createBrowserRouter([{ path: '/', element: <Doors><Outlet /></Doors>, children: [
-  { index: true, element: <HomePage /> },
   { path: 'auth', element: <AuthPage /> },
   { element: <RequireAuth />, children: [{ element: <Shell />, children: [
+    { index: true, element: <HomePage /> },
     { path: 'museum', element: <MuseumPage /> },
     { path: 'travels', element: <TravelsPage /> },
     { path: 'memory-of-the-day', element: <MemoryOfTheDayPage /> },
