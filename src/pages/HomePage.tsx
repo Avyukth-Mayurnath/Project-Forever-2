@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, Compass, Heart, MapPin, Sparkles, Star } from 'lucide-react';
+import { ArrowDown, ArrowRight, Compass, MapPin, Sparkles, Star } from 'lucide-react';
 
 export default function HomePage() {
   const [foundStars, setFoundStars] = useState<number[]>([]);
