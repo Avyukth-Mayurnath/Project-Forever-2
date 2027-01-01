@@ -28,7 +28,7 @@ export default function TravelsPage() {
     return (data as Memory[]).filter((memory) => memory.location?.trim());
   }, []);
 
-  const memories = data ?? [];
+  const memories = useMemo(() => data ?? [], [data]);
   const years = useMemo(() => [...new Set(memories.map(memoryYear).filter((year): year is number => year !== null))].sort((a, b) => b - a), [memories]);
   const normalizedSearch = search.trim().toLocaleLowerCase();
   const filtered = memories.filter((memory) => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, Compass, Heart, MapPin, Sparkles, Star } from 'lucide-react';
+import { ArrowDown, ArrowRight, Compass, MapPin, Sparkles, Star } from 'lucide-react';
 
 export default function HomePage() {
   const [foundStars, setFoundStars] = useState<number[]>([]);
@@ -29,15 +29,15 @@ export default function HomePage() {
 
   return (
     <div className="relative animate-fadeUp space-y-20 sm:space-y-28">
-      <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-0 z-10">
         {[
           'left-[7%] top-[9rem]', 'right-[11%] top-[25rem]',
           'left-[18%] top-[48rem]', 'right-[6%] top-[70rem]',
           'left-[9%] top-[94rem]', 'right-[20%] top-[117rem]',
           'left-[48%] top-[139rem]',
         ].map((position, index) => (
-          <button key={index} type="button" tabIndex={-1} aria-hidden="true" onClick={() => findStar(index)}
-            className={`pointer-events-auto absolute ${position} h-4 w-4 rounded-full text-champagne/0 hover:text-champagne/20`}>
+          <button key={index} type="button" aria-label={`Find hidden star ${index + 1}`} onClick={() => findStar(index)}
+            className={`pointer-events-auto absolute ${position} h-4 w-4 rounded-full text-champagne/0 hover:text-champagne/20 focus-visible:text-champagne/70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne`}>
             <Star className="h-2 w-2" fill="currentColor" />
           </button>
         ))}
