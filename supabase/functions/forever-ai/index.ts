@@ -43,6 +43,21 @@ Deno.serve(async (req: Request) => {
       .from('profiles').select('family_id').eq('id', user.id).single();
     if (profileError || !profile?.family_id) return Response.json({ error: 'Family profile not found.' }, { status: 403, headers: corsHeaders });
 
+    const normalizedQuestion = message.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+    const secretAnswers: Record<string, string> = {
+      'what is the one thing we carry from every journey': "You can leave a place behind, but you carry the moments you shared there. The real souvenir of every journey is the time we spent together.\n\nA little secret from PROJECT FOREVER: the places are chapters, but the people are the story.",
+      'what does forever mean to this family': "Forever isn't about keeping time from passing. It's about keeping the moments that matter close, and finding our way back to them whenever we need to.\n\nThat's the heart of this museum: our story, still growing.",
+      'where is our true north': "Our true north isn't a place on a map. It's the people who make every destination feel like it belongs in our story. Wherever we go, that is what brings us home.\n\nYou found one of PROJECT FOREVER's hidden messages."
+    };
+    if (secretAnswers[normalizedQuestion]) {
+      return Response.json({
+        reply: secretAnswers[normalizedQuestion],
+        sources: [],
+        webSearchUsed: false,
+        secretUnlocked: true,
+      }, { headers: corsHeaders });
+    }
+
     let archive: Array<{ title: string; description: string | null; location: string | null; date: string | null; year: number | null; people: string[] }> = [];
     if (!photoCaptionTask) {
       const { data: memories, error: memoryError } = await userClient
