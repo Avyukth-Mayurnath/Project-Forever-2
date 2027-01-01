@@ -13,7 +13,6 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('signin');
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [familyName, setFamilyName] = useState('');
@@ -32,7 +31,9 @@ export default function AuthPage() {
 
   async function createAuthenticatedAccount() {
     const { data, error: signUpError } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
+      // Supabase Auth still requires an email-shaped identifier. This reserved
+      // .invalid address is internal only; the family member signs in by username.
+      email: `${normalized}@project-forever.invalid`,
       password,
     });
     if (signUpError) throw signUpError;
@@ -139,11 +140,6 @@ export default function AuthPage() {
             <input id="inviteCode" className="input-dark" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Given to you by the administrator" required />
           </div>}
           {mode !== 'signin' && <div>
-            <label htmlFor="email" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Private email address</label>
-            <input id="email" type="email" className="input-dark" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required />
-            <p className="mt-1 font-sans text-[11px] text-ivory/40">Used privately for authentication. Your family username remains what you use to sign in.</p>
-          </div>}
-          {mode !== 'signin' && <div>
             <label htmlFor="displayName" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Your name</label>
             <input id="displayName" className="input-dark" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="How the family knows you" required />
           </div>}
@@ -158,7 +154,7 @@ export default function AuthPage() {
           <div>
             <label htmlFor="password" className="mb-1.5 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Password</label>
             <input id="password" type="password" className="input-dark" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === 'signin' ? 'Your password' : 'Choose a password'} minLength={mode === 'signin' ? undefined : 8} required />
-            {mode !== 'signin' && <p className="mt-1 font-sans text-[11px] text-ivory/40">At least 8 characters.</p>}
+            {mode !== 'signin' && <p className="mt-1 font-sans text-[11px] text-ivory/40">At least 8 characters. Sign in with your username. If you forget your password, the museum administrator will need to reset it.</p>}
           </div>
           {error && <p role="alert" className="border border-red-400/30 bg-red-950/40 px-4 py-3 font-serif text-red-200">{error}</p>}
           <button type="submit" disabled={busy} className="btn-gold w-full">
