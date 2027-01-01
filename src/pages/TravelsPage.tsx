@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { MapPin, CalendarDays, Camera, Compass, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { useAsync } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
+import { getSignedUrls } from '@/lib/storage';
 import type { Memory } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag } from '@/components/ui';
 
@@ -25,7 +26,15 @@ export default function TravelsPage() {
     const { data, error } = await supabase.from('memories').select('*')
       .eq('status', 'approved').not('location', 'is', null).order('memory_date', { ascending: false });
     if (error) throw error;
-    return (data as Memory[]).filter((memory) => memory.location?.trim());
+    const rows = data as Memory[];
+    const photoPaths = rows.map((memory) => memory.photo_path).filter((path): path is string => Boolean(path));
+    const signedUrls = await getSignedUrls(photoPaths);
+    return rows
+      .filter((memory) => memory.location?.trim())
+      .map((memory) => ({
+        ...memory,
+        photo_url: memory.photo_path ? signedUrls[memory.photo_path] ?? null : memory.photo_url,
+      }));
   }, []);
 
   const memories = useMemo(() => data ?? [], [data]);
