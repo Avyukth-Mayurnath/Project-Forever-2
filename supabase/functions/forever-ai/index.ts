@@ -66,10 +66,10 @@ Deno.serve(async (req: Request) => {
 - Do not identify people or infer relationships or private traits.
 - Do not use or request any family archive information for this task.
 - Write one warm, understated title and one concise caption.
-- Also choose suggestedTrip from exactly: "new-zealand-2026", "india-2026", "cambodia-2026", or "unsorted".
-- Choose a trip only when a clearly recognizable landmark or distinctive visual evidence strongly supports it. Generic scenery, people, food, or indoor photos must be "unsorted".
-- Never infer an exact date, exact location, or people’s identities.
-- Return only valid JSON with exactly three string fields: title, caption, and suggestedTrip.
+- Also choose suggestedPlace from this exact list, or "unsorted": ["Queenstown","Milford Sound / Piopiotahi","Lake Tekapo","Christchurch","Dunedin","That Wānaka Tree","Punakaiki Pancake Rocks","International Antarctic Centre","Te Anau","Wānaka","Mount Cook / Aoraki","New Zealand","Kerala","Punal","Sree Padmanabhaswamy Temple","Guruvayur Sri Krishna Temple","Chottanikkara Bhagavathy Temple","Vadakkunnathan Temple","Shirdi","Vijayawada","Kanaka Durga Temple","Panakala Lakshmi Narasimha Swamy Temple, Mangalagiri","India","Siem Reap","Lotus Silk Farm","Angkor Wat","Ta Prohm","Angkor Thom / Bayon","Banteay Kdei","Kbal Spean / River of Thousand Lingas","Old Market, Siem Reap","Kampong Phluk","Tonlé Sap","Phnom Penh","Royal Palace, Phnom Penh","Silver Pagoda","Kampot","La Plantation Pepper Farm","Battambang","Bamboo Train","Phnom Sampeau","White Elephant Pagoda / Wat Damrey Sor","Cambodia"].
+- Choose a trip only when a clearly recognizable landmark or distinctive visual evidence strongly supports it. Generic scenery, people, food, or indoor photos must be "unsorted". Never guess a place from weak clues.
+- Never infer an exact date or people’s identities.
+- Return only valid JSON with exactly three string fields: title, caption, and suggestedPlace.
 - Keep the content age-appropriate and do not invent a personal story.`
       : `You are FOREVER AI, the private family archivist inside Project Forever, a digital museum made for Amma and Appa.
 
@@ -97,7 +97,7 @@ ${JSON.stringify(archive)}`;
 
     const aiInput = photoCaptionTask
       ? [{ role: 'user', content: [
-          { type: 'input_text', text: 'Create a thoughtful concise title and caption using only visible details. Also classify the photo as new-zealand-2026, india-2026, cambodia-2026, or unsorted. Use a trip only for a clearly recognizable landmark or distinctive visual evidence; otherwise use unsorted. Never guess people or dates. Return JSON with title, caption, suggestedTrip.' },
+          { type: 'input_text', text: 'Create a thoughtful concise title and caption using only visible details. Classify the photo to one exact place from the allowlist in your instructions, or unsorted. Use a place only for clearly recognizable visual evidence; otherwise use unsorted. Never guess people or dates. Return JSON with title, caption, suggestedPlace.' },
           { type: 'input_image', image_url: photoDataUrl, detail: 'high' },
         ] }]
       : history;
@@ -149,12 +149,12 @@ ${JSON.stringify(archive)}`;
       try {
         const parsed = JSON.parse(reply.trim());
         if (typeof parsed.title !== 'string' || typeof parsed.caption !== 'string') throw new Error('Invalid caption response');
-        const allowedTrips = ['new-zealand-2026', 'india-2026', 'cambodia-2026'];
-        const suggestedTrip = allowedTrips.includes(parsed.suggestedTrip) ? parsed.suggestedTrip : 'unsorted';
+        const allowedPlaces = ["Queenstown","Milford Sound / Piopiotahi","Lake Tekapo","Christchurch","Dunedin","That Wānaka Tree","Punakaiki Pancake Rocks","International Antarctic Centre","Te Anau","Wānaka","Mount Cook / Aoraki","New Zealand","Kerala","Punal","Sree Padmanabhaswamy Temple","Guruvayur Sri Krishna Temple","Chottanikkara Bhagavathy Temple","Vadakkunnathan Temple","Shirdi","Vijayawada","Kanaka Durga Temple","Panakala Lakshmi Narasimha Swamy Temple, Mangalagiri","India","Siem Reap","Lotus Silk Farm","Angkor Wat","Ta Prohm","Angkor Thom / Bayon","Banteay Kdei","Kbal Spean / River of Thousand Lingas","Old Market, Siem Reap","Kampong Phluk","Tonlé Sap","Phnom Penh","Royal Palace, Phnom Penh","Silver Pagoda","Kampot","La Plantation Pepper Farm","Battambang","Bamboo Train","Phnom Sampeau","White Elephant Pagoda / Wat Damrey Sor","Cambodia"];
+        const suggestedPlace = allowedPlaces.includes(parsed.suggestedPlace) ? parsed.suggestedPlace : 'unsorted';
         return Response.json({
           title: parsed.title.slice(0, 120),
           caption: parsed.caption.slice(0, 600),
-          suggestedTrip,
+          suggestedPlace,
         }, { headers: corsHeaders });
       } catch {
         return Response.json({ error: 'The Archivist could not format the photo caption. Please try again.' }, { status: 502, headers: corsHeaders });
