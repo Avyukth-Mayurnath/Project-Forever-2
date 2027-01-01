@@ -141,6 +141,7 @@ export default function BulkPhotoUpload({
         let title = filenameTitle(file.name);
         let description = 'Added to the family photo inbox. Ready for review.';
         let tripSlug = 'unsorted';
+        let suggestedPlace = 'unsorted';
 
         try {
           const photoDataUrl = await photoDataUrlForAI(file);
@@ -155,7 +156,8 @@ export default function BulkPhotoUpload({
           if (error) throw error;
           if (typeof data?.title === 'string' && data.title.trim()) title = data.title.trim().slice(0, 120);
           if (typeof data?.caption === 'string' && data.caption.trim()) description = data.caption.trim().slice(0, 600);
-          if (typeof data?.suggestedPlace === 'string' && data.suggestedPlace.trim()) { const p = data.suggestedPlace.trim(); const nz = ['Queenstown','Milford Sound / Piopiotahi','Lake Tekapo','Christchurch','Dunedin','That Wānaka Tree','Punakaiki Pancake Rocks','International Antarctic Centre','Te Anau','Wānaka','Mount Cook / Aoraki']; const india = ['Kerala','Punal','Sree Padmanabhaswamy Temple','Guruvayur Sri Krishna Temple','Chottanikkara Bhagavathy Temple','Vadakkunnathan Temple','Shirdi','Vijayawada','Kanaka Durga Temple','Panakala Lakshmi Narasimha Swamy Temple, Mangalagiri']; const cambodia = ['Siem Reap','Lotus Silk Farm','Angkor Wat','Ta Prohm','Angkor Thom / Bayon','Banteay Kdei','Kbal Spean / River of Thousand Lingas','Old Market, Siem Reap','Kampong Phluk','Tonlé Sap','Phnom Penh','Royal Palace, Phnom Penh','Silver Pagoda','Kampot','La Plantation Pepper Farm','Battambang','Bamboo Train','Phnom Sampeau','White Elephant Pagoda / Wat Damrey Sor']; if (nz.includes(p) || p === 'New Zealand') tripSlug = 'new-zealand-2026'; else if (india.includes(p) || p === 'India') tripSlug = 'india-2026'; else if (cambodia.includes(p) || p === 'Cambodia') tripSlug = 'cambodia-2026'; }
+          if (typeof data?.suggestedPlace === 'string' && data.suggestedPlace.trim()) { const p = data.suggestedPlace.trim();
+            suggestedPlace = p; const nz = ['Queenstown','Milford Sound / Piopiotahi','Lake Tekapo','Christchurch','Dunedin','That Wānaka Tree','Punakaiki Pancake Rocks','International Antarctic Centre','Te Anau','Wānaka','Mount Cook / Aoraki']; const india = ['Kerala','Punal','Sree Padmanabhaswamy Temple','Guruvayur Sri Krishna Temple','Chottanikkara Bhagavathy Temple','Vadakkunnathan Temple','Shirdi','Vijayawada','Kanaka Durga Temple','Panakala Lakshmi Narasimha Swamy Temple, Mangalagiri']; const cambodia = ['Siem Reap','Lotus Silk Farm','Angkor Wat','Ta Prohm','Angkor Thom / Bayon','Banteay Kdei','Kbal Spean / River of Thousand Lingas','Old Market, Siem Reap','Kampong Phluk','Tonlé Sap','Phnom Penh','Royal Palace, Phnom Penh','Silver Pagoda','Kampot','La Plantation Pepper Farm','Battambang','Bamboo Train','Phnom Sampeau','White Elephant Pagoda / Wat Damrey Sor']; if (nz.includes(p) || p === 'New Zealand') tripSlug = 'new-zealand-2026'; else if (india.includes(p) || p === 'India') tripSlug = 'india-2026'; else if (cambodia.includes(p) || p === 'Cambodia') tripSlug = 'cambodia-2026'; }
         } catch {
           description = 'Uploaded successfully. FOREVER AI could not confidently caption or sort this image, so it has been left in the unsorted inbox.';
         }
