@@ -5,7 +5,7 @@ import { uploadPhoto } from '@/lib/storage';
 import { toErrorMessage } from '@/lib/useAsync';
 import type { Collection } from '@/lib/types';
 import { Modal } from '@/components/ui';
-import { Images, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const TRIP_DETAILS: Record<string, { title: string; location: string }> = {
   'new-zealand-2026': { title: 'New Zealand 2026', location: 'New Zealand' },
