@@ -23,13 +23,15 @@ export default function MuseumPage() {
   const { profile } = useAuth();
   const [mode, setMode] = useState<ViewMode>('gallery');
   const [activeCollection, setActiveCollection] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeYear, setActiveYear] = useState('all');
   const [detail, setDetail] = useState<Merged | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const { loading, error, data, reload } = useAsync(async () => {
     const [mem, cols, react] = await Promise.all([
-      supabase.from('memories').select('*').order('memory_date', { ascending: true }),
+      supabase.from('memories').select('*').eq('status', 'approved').order('memory_date', { ascending: true }),
       supabase.from('collections').select('*').order('sort_order'),
       supabase.from('reactions').select('*').eq('target_type', 'memory'),
     ]);
@@ -77,7 +79,15 @@ export default function MuseumPage() {
     }
   }
 
-  const visible = activeCollection ? memories.filter((m) => m.collection_id === activeCollection) : memories;
+  const availableYears = [...new Set(memories.map((m) => m.memory_year ?? (m.memory_date ? new Date(m.memory_date + 'T00:00:00').getFullYear() : null)).filter((year): year is number => year !== null))].sort((a, b) => b - a);
+  const query = searchQuery.trim().toLocaleLowerCase();
+  const visible = memories.filter((m) => {
+    const matchesCollection = !activeCollection || m.collection_id === activeCollection;
+    const year = m.memory_year ?? (m.memory_date ? new Date(m.memory_date + 'T00:00:00').getFullYear() : null);
+    const matchesYear = activeYear === 'all' || String(year ?? '') === activeYear;
+    const matchesSearch = !query || [m.title, m.description, m.location, m.collection_title].some((value) => value?.toLocaleLowerCase().includes(query));
+    return matchesCollection && matchesYear && matchesSearch;
+  });
   const featured = [...visible].reverse().find((m) => m.photo_url) ?? null;
   const rest = featured ? visible.filter((m) => m.id !== featured.id) : visible;
 
@@ -170,28 +180,34 @@ export default function MuseumPage() {
         )}
       </div>
 
-      {/* collection filter */}
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
-        <button
-          onClick={() => setActiveCollection(null)}
-          className={`border px-4 py-2 font-sans text-[11px] uppercase tracking-widest2 transition-colors ${
-            activeCollection === null ? 'border-champagne bg-champagne/15 text-champagne-bright' : 'border-ivory/15 text-ivory/60 hover:border-champagne/40'
-          }`}
-        >
-          All
-        </button>
-        {collections.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setActiveCollection(activeCollection === c.id ? null : c.id)}
-            className={`border px-4 py-2 font-sans text-[11px] uppercase tracking-widest2 transition-colors ${
-              activeCollection === c.id ? 'border-champagne bg-champagne/15 text-champagne-bright' : 'border-ivory/15 text-ivory/60 hover:border-champagne/40'
-            }`}
-          >
-            {c.title}
-          </button>
-        ))}
-      </div>
+      {/* Compact archive controls */}
+      <section className="mx-auto mt-8 max-w-5xl border border-champagne/20 bg-navy-900/35 p-4 sm:p-5" aria-label="Filter the museum archive">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_220px]">
+          <label className="block">
+            <span className="mb-1.5 block font-sans text-[10px] uppercase tracking-widest2 text-ivory/50">Search memories</span>
+            <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="input-dark" type="search" placeholder="Search titles, places, or stories" />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block font-sans text-[10px] uppercase tracking-widest2 text-ivory/50">Year</span>
+            <select value={activeYear} onChange={(event) => setActiveYear(event.target.value)} className="input-dark">
+              <option value="all">All years</option>
+              {availableYears.map((year) => <option key={year} value={String(year)}>{year}</option>)}
+              <option value="">Undated</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block font-sans text-[10px] uppercase tracking-widest2 text-ivory/50">Collection</span>
+            <select value={activeCollection ?? ''} onChange={(event) => setActiveCollection(event.target.value || null)} className="input-dark">
+              <option value="">All collections</option>
+              {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.title}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-champagne/10 pt-3">
+          <p className="font-sans text-[10px] uppercase tracking-widest2 text-ivory/45">Showing <span className="text-champagne-bright">{visible.length}</span> of {memories.length} approved memories</p>
+          {(searchQuery || activeYear !== 'all' || activeCollection) && <button onClick={() => { setSearchQuery(''); setActiveYear('all'); setActiveCollection(null); }} className="font-sans text-[10px] uppercase tracking-widest2 text-champagne underline underline-offset-4">Clear filters</button>}
+        </div>
+      </section>
 
       <div className="mt-10">
         {rest.length === 0 && !featured ? (
