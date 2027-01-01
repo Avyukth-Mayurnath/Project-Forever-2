@@ -51,9 +51,6 @@ export default function AuthPage() {
     setError(null);
     try {
       if (!usernameValid) throw new Error('Use 3–24 lowercase letters, numbers, dots, or underscores.');
-      if (mode !== 'signin' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        throw new Error('Enter a valid email address. It is used privately for account recovery and authentication.');
-      }
       if (mode === 'signin') {
         const response = await fetch(`${supabaseUrl}/functions/v1/username-signin`, {
           method: 'POST',
