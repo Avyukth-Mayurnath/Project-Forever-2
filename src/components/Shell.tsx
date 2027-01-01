@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutGrid, ScrollText, Award, Compass, MessagesSquare, Heart, ShieldCheck, LogOut, Menu, X, MapPin, Sparkles, Bot } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { Spinner } from '@/components/ui';
+import LostKeySecret from '@/components/LostKeySecret';
 
 const NAV = [
   { to: '/', label: 'Home', icon: Heart },
@@ -39,6 +40,7 @@ export default function Shell() {
       </nav>}
     </header>
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14"><Outlet /></main>
+    <LostKeySecret />
     <footer className="border-t border-champagne/10 py-8 text-center"><p className="font-serif text-sm italic text-ivory/40">Project Forever — a private space for Amma and Appa. Built with love.</p></footer>
   </div>;
 }
