@@ -174,7 +174,7 @@ export default function BulkPhotoUpload({
           submitted_by: profile.id,
           title,
           description,
-          location: trip && collection && typeof data?.suggestedPlace === 'string' && data.suggestedPlace !== 'unsorted' ? data.suggestedPlace : null,
+          location: trip && collection && suggestedPlace !== 'unsorted' ? suggestedPlace : null,
           memory_date: null,
           memory_year: trip && collection ? 2026 : null,
           people: [],
