@@ -2,14 +2,23 @@ import { useMemo } from 'react';
 import { CalendarHeart, Sparkles } from 'lucide-react';
 import { useAsync } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
+import { getSignedUrls } from '@/lib/storage';
 import type { Memory } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag } from '@/components/ui';
 
 export default function MemoryOfTheDayPage() {
   const { loading, error, data, reload } = useAsync(async () => {
-    const { data, error } = await supabase.from('memories').select('*').order('memory_date', { ascending: true });
+    const { data, error } = await supabase.from('memories').select('*')
+      .eq('status', 'approved')
+      .order('memory_date', { ascending: true });
     if (error) throw error;
-    return (data as Memory[]).filter((memory) => !memory.is_sample);
+    const rows = (data as Memory[]).filter((memory) => !memory.is_sample);
+    const photoPaths = rows.map((memory) => memory.photo_path).filter((path): path is string => Boolean(path));
+    const signedUrls = await getSignedUrls(photoPaths);
+    return rows.map((memory) => ({
+      ...memory,
+      photo_url: memory.photo_path ? signedUrls[memory.photo_path] ?? null : memory.photo_url,
+    }));
   }, []);
 
   const memory = useMemo(() => {
