@@ -1,11 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-// The database URL and public anon key normally arrive through the project's
-// environment (VITE_SUPABASE_URL plus VITE_SUPABASE_PUBLISHABLE_KEY or the
-// legacy VITE_SUPABASE_ANON_KEY, filled in by the hosting environment).
-// If they are missing, the owner can supply them once on the in-app setup
-// screen; both values are public-by-design (the anon key's power is bounded by
-// row level security) and are kept in this browser only.
+// Project Forever's public browser connection defaults. These are intentionally
+// public client credentials; access to family data is enforced by Supabase RLS.
+// Hosting environment variables can override these defaults when needed.
+const DEFAULT_SUPABASE_URL = 'https://meqqfbpigkrfcalhhksr.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rnXlHFREcpVp8IL7XiWR6Q_iyCQtzGN';
 const STORAGE_KEY = 'pf-supabase-config';
 
 interface RuntimeConfig {
@@ -30,14 +29,14 @@ const envKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefi
   ?? (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 const stored = readStoredConfig();
 
-// A manually entered browser config must override a stale or incorrect host
-// environment value. This lets the owner recover without rebuilding the host.
-const resolvedUrl = stored?.url ?? envUrl;
-const resolvedKey = stored?.anonKey ?? envKey;
+// Existing browser overrides are retained for owner troubleshooting. New
+// devices work immediately from the shared public defaults without setup.
+const resolvedUrl = stored?.url ?? envUrl ?? DEFAULT_SUPABASE_URL;
+const resolvedKey = stored?.anonKey ?? envKey ?? DEFAULT_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabaseConfigMissing = !(resolvedUrl && resolvedKey);
-export const supabaseUrl = resolvedUrl ?? 'https://placeholder.supabase.co';
-export const supabaseAnonKey = resolvedKey ?? 'public-anon-key-placeholder';
+export const supabaseUrl = resolvedUrl;
+export const supabaseAnonKey = resolvedKey;
 
 export function saveRuntimeConfig(url: string, anonKey: string) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, anonKey }));
@@ -47,9 +46,6 @@ export function clearRuntimeConfig() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-// Never throw at module scope: a missing configuration must render a visible
-// setup screen, not crash the app to a black screen. Calls made against the
-// placeholder simply fail and surface as normal data errors.
 export const supabase: SupabaseClient = createClient(
   supabaseUrl,
   supabaseAnonKey,
