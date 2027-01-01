@@ -18,6 +18,47 @@ function filenameTitle(name: string) {
   return base ? `Photo — ${base.slice(0, 105)}` : 'Family photograph';
 }
 
+async function extractImagesFromZip(zip: File): Promise<File[]> {
+  const bytes = new Uint8Array(await zip.arrayBuffer());
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const images: File[] = [];
+  let offset = 0;
+
+  while (offset + 30 <= bytes.length) {
+    if (view.getUint32(offset, true) !== 0x04034b50) break;
+    const flags = view.getUint16(offset + 6, true);
+    const method = view.getUint16(offset + 8, true);
+    const compressedSize = view.getUint32(offset + 18, true);
+    const nameLength = view.getUint16(offset + 26, true);
+    const extraLength = view.getUint16(offset + 28, true);
+    if (flags & 0x08) throw new Error('This ZIP uses data descriptors. Please re-save it as a standard ZIP archive.');
+    const nameStart = offset + 30;
+    const name = new TextDecoder().decode(bytes.slice(nameStart, nameStart + nameLength));
+    const dataStart = nameStart + nameLength + extraLength;
+    const dataEnd = dataStart + compressedSize;
+    if (dataEnd > bytes.length) throw new Error('The ZIP archive appears to be incomplete.');
+    if (!name.endsWith('/') && /\\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(name)) {
+      const compressed = bytes.slice(dataStart, dataEnd);
+      let imageBytes: Uint8Array;
+      if (method === 0) imageBytes = compressed;
+      else if (method === 8) {
+        if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack ZIP files. Choose the extracted images instead.');
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw' as CompressionFormat));
+        imageBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else throw new Error('The ZIP contains an unsupported compression method.');
+      const mime = name.toLowerCase().endsWith('.png') ? 'image/png'
+        : name.toLowerCase().endsWith('.webp') ? 'image/webp'
+        : name.toLowerCase().endsWith('.gif') ? 'image/gif'
+        : name.toLowerCase().endsWith('.bmp') ? 'image/bmp'
+        : name.toLowerCase().endsWith('.avif') ? 'image/avif' : 'image/jpeg';
+      images.push(new File([imageBytes], name.split('/').pop() || 'family-photo.jpg', { type: mime }));
+    }
+    offset = dataEnd;
+  }
+  if (images.length === 0) throw new Error('No supported image files were found in that ZIP.');
+  return images;
+}
+
 async function photoDataUrlForAI(file: File): Promise<string> {
   try {
     const bitmap = await createImageBitmap(file);
@@ -160,16 +201,32 @@ export default function BulkPhotoUpload({
     <Modal open={open} onClose={() => { if (!busy) onClose(); }} title="The Family Photo Inbox">
       <div className="space-y-4">
         <p className="font-serif text-sm italic text-ivory/65">
-          Select a whole batch at once. FOREVER AI will create a title and caption for each photo, then sort it into New Zealand, India, or Cambodia only when the visual evidence is clear. Uncertain photos stay unsorted.
+          Select multiple photographs or a ZIP archive. FOREVER AI will create a title and caption for each photo, then sort it into New Zealand, India, or Cambodia only when the visual evidence is clear. Uncertain photos stay unsorted.
         </p>
         <label className="block">
           <span className="mb-2 block font-sans text-xs uppercase tracking-widest2 text-ivory/70">Choose multiple photographs</span>
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,.zip,application/zip"
             multiple
             disabled={busy}
-            onChange={(event) => { setFiles(Array.from(event.target.files ?? [])); setFinished(false); setSuccesses([]); setFailures([]); }}
+            onChange={async (event) => {
+              const selected = Array.from(event.target.files ?? []);
+              setFinished(false);
+              setSuccesses([]);
+              setFailures([]);
+              try {
+                const expanded: File[] = [];
+                for (const item of selected) {
+                  if (item.name.toLowerCase().endsWith('.zip')) expanded.push(...await extractImagesFromZip(item));
+                  else expanded.push(item);
+                }
+                setFiles(expanded);
+              } catch (error) {
+                setFiles([]);
+                setFailures([toErrorMessage(error)]);
+              }
+            }}
             className="w-full font-sans text-sm text-ivory/60 file:mr-3 file:border file:border-champagne/40 file:bg-transparent file:px-3 file:py-2 file:text-xs file:uppercase file:tracking-widest2 file:text-champagne"
           />
         </label>
