@@ -48,6 +48,7 @@ Deno.serve(async (req: Request) => {
       'what is the one thing we carry from every journey': "You can leave a place behind, but you carry the moments you shared there. The real souvenir of every journey is the time we spent together.\n\nA little secret from PROJECT FOREVER: the places are chapters, but the people are the story.",
       'what does forever mean to this family': "Forever isn't about keeping time from passing. It's about keeping the moments that matter close, and finding our way back to them whenever we need to.\n\nThat's the heart of this museum: our story, still growing.",
       'where is our true north': "Our true north isn't a place on a map. It's the people who make every destination feel like it belongs in our story. Wherever we go, that is what brings us home.\n\nYou found one of PROJECT FOREVER's hidden messages."
+      , 'what would our past selves want us to remember': "If the people we were years ago could leave us one message, I think it would be this:\n\nLook how far you've come. Remember the places you've seen, the little moments you almost forgot, and the people who were beside you through it all.\n\nDon't worry about making every moment perfect. Just keep making memories together.\n\nThis moment is now part of forever."
     };
     if (secretAnswers[normalizedQuestion]) {
       return Response.json({
