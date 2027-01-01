@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot, Send, Sparkles, BookOpen, MapPin, Search, Camera, LoaderCircle, Globe2, ExternalLink } from 'lucide-react';
+import { Bot, Send, Sparkles, BookOpen, MapPin, Search, LoaderCircle, Globe2, ExternalLink } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { SectionHeading } from '@/components/ui';
 
