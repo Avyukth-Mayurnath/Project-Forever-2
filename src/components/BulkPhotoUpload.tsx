@@ -37,7 +37,7 @@ async function extractImagesFromZip(zip: File): Promise<File[]> {
     const dataStart = nameStart + nameLength + extraLength;
     const dataEnd = dataStart + compressedSize;
     if (dataEnd > bytes.length) throw new Error('The ZIP archive appears to be incomplete.');
-    if (!name.endsWith('/') && /\\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(name)) {
+    if (!name.endsWith('/') && /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(name)) {
       const compressed = bytes.slice(dataStart, dataEnd);
       let imageBytes: Uint8Array;
       if (method === 0) imageBytes = compressed;
