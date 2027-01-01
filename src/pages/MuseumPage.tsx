@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAsync, toErrorMessage } from '@/lib/useAsync';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { uploadPhoto } from '@/lib/storage';
+import { getSignedUrls, uploadPhoto } from '@/lib/storage';
 import BulkPhotoUpload from '@/components/BulkPhotoUpload';
 import type { Memory, Collection, Profile, Reaction } from '@/lib/types';
 import { SectionHeading, Spinner, ErrorNotice, EmptyState, SampleTag, Modal } from '@/components/ui';
@@ -36,14 +36,18 @@ export default function MuseumPage() {
       supabase.from('reactions').select('*').eq('target_type', 'memory'),
     ]);
     for (const e of [mem.error, cols.error, react.error]) if (e) throw e;
-    const authorIds = [...new Set((mem.data as Memory[]).map((m) => m.submitted_by).filter(Boolean))] as string[];
+    const memoryRows = mem.data as Memory[];
+    const photoPaths = memoryRows.map((memory) => memory.photo_path).filter((path): path is string => Boolean(path));
+    const signedUrls = await getSignedUrls(photoPaths);
+    const authorIds = [...new Set(memoryRows.map((m) => m.submitted_by).filter(Boolean))] as string[];
     const profiles = authorIds.length
       ? (await supabase.from('profiles').select('id, display_name').in('id', authorIds)).data as Profile[]
       : [];
     const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
     const colTitle = new Map((cols.data as Collection[]).map((c) => [c.id, c.title]));
-    const merged: Merged[] = (mem.data as Memory[]).map((m) => ({
+    const merged: Merged[] = memoryRows.map((m) => ({
       ...m,
+      photo_url: m.photo_path ? signedUrls[m.photo_path] ?? null : m.photo_url,
       author_name: m.submitted_by ? nameById.get(m.submitted_by) ?? null : null,
       collection_title: m.collection_id ? colTitle.get(m.collection_id) ?? null : null,
     }));
