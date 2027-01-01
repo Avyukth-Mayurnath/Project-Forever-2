@@ -26,7 +26,11 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return Response.json({ error: 'Your session could not be verified.' }, { status: 401, headers: corsHeaders });
 
-    const body = await req.json();
+    const parsedBody: unknown = await req.json();
+    if (!parsedBody || typeof parsedBody !== 'object' || Array.isArray(parsedBody)) {
+      return Response.json({ error: 'Invalid request body.' }, { status: 400, headers: corsHeaders });
+    }
+    const body = parsedBody as Record<string, unknown>;
     const photoCaptionTask = body.task === 'photo_caption';
     const photoDataUrl = typeof body.photoDataUrl === 'string' ? body.photoDataUrl : '';
     if (photoCaptionTask && (!/^data:image\/(jpeg|png|webp);base64,/i.test(photoDataUrl) || photoDataUrl.length > 6_000_000)) {
@@ -91,9 +95,13 @@ RULES:
 APPROVED FAMILY ARCHIVE:
 ${JSON.stringify(archive)}`;
 
-    const history = Array.isArray(body.history) ? body.history.slice(-8).filter((m: any) =>
-      (m?.role === 'user' || m?.role === 'assistant') && typeof m?.content === 'string'
-    ).map((m: any) => ({ role: m.role, content: m.content.slice(0, 1200) })) : [];
+    const rawHistory: unknown[] = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const history = rawHistory.flatMap((entry): Array<{ role: 'user' | 'assistant'; content: string }> => {
+      if (!entry || typeof entry !== 'object') return [];
+      const record = entry as Record<string, unknown>;
+      if ((record.role !== 'user' && record.role !== 'assistant') || typeof record.content !== 'string') return [];
+      return [{ role: record.role, content: record.content.slice(0, 1200) }];
+    });
 
     const aiInput = photoCaptionTask
       ? [{ role: 'user', content: [
@@ -164,7 +172,7 @@ ${JSON.stringify(archive)}`;
     return Response.json({
       reply: reply.trim(),
       sources: uniqueSources,
-      webSearchUsed: (result.output ?? []).some((item: any) => item.type === 'web_search_call'),
+      webSearchUsed: (result.output ?? []).some((item: { type?: string }) => item.type === 'web_search_call'),
     }, { headers: corsHeaders });
   } catch (error) {
     console.error('FOREVER AI error', error);
